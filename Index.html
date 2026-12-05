@@ -1,0 +1,2848 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中越雙語學習樂園 · Vui học Hoa – Việt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: 'Nunito', 'Noto Sans TC', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  .flip-scene { perspective: 1200px; }
+  .flip-card { position: relative; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.4,.2,.2,1); }
+  .flip-card.is-flipped { transform: rotateY(180deg); }
+  .flip-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .flip-back { transform: rotateY(180deg); }
+  .spinner { border: 5px solid #e0e7ff; border-top-color: #6366f1; border-radius: 9999px; width: 56px; height: 56px; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes pop { 0% { transform: translate(-50%, 20px) scale(.6); opacity: 0; } 20% { transform: translate(-50%, 0) scale(1.1); opacity: 1; } 80% { transform: translate(-50%, -10px) scale(1); opacity: 1; } 100% { transform: translate(-50%, -40px) scale(.9); opacity: 0; } }
+  .pop-toast { animation: pop 2.2s ease-out forwards; }
+  .skeleton { background: linear-gradient(90deg, #eef2ff 25%, #e0e7ff 50%, #eef2ff 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  .clamp-6 { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+  .adventure-enter { animation: adventure-enter .3s ease-out; }
+  @keyframes adventure-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  @media print {
+    body * { visibility: hidden !important; }
+    #certificate, #certificate *, #pledgePoster, #pledgePoster * { visibility: visible !important; }
+    #certificate, #pledgePoster { position: absolute; inset: 0; border: 4px solid #6366f1; padding: 3rem; background: #fff; }
+    #certificate button, #pledgePoster button { display: none; }
+  }
+</style>
+</head>
+<body class="bg-gradient-to-b from-indigo-50 via-sky-50 to-amber-50 min-h-screen text-slate-800">
+
+<!-- ============ Header ============ -->
+<header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-indigo-100 shadow-sm">
+  <div class="max-w-5xl mx-auto px-4 py-3 flex items-center gap-3">
+    <div class="text-3xl" aria-hidden="true">🐼</div>
+    <div class="flex-1 min-w-0">
+      <h1 class="text-lg sm:text-2xl font-extrabold text-indigo-700 leading-tight truncate" data-i18n="appTitle"></h1>
+      <p class="text-xs sm:text-sm text-slate-500 truncate" data-i18n="appSub"></p>
+    </div>
+    <div class="flex items-center gap-1.5 bg-amber-100 text-amber-800 font-extrabold rounded-full px-3 py-1.5 text-sm sm:text-base" title="">
+      <span aria-hidden="true">⭐</span>
+      <span data-i18n="points"></span>
+      <span id="pointsValue">0</span>
+    </div>
+    <button id="langBtn" type="button"
+      class="shrink-0 rounded-full border-2 border-indigo-300 bg-white text-indigo-700 font-bold px-3 py-1.5 text-sm hover:bg-indigo-50 active:scale-95 transition"
+      aria-label="Language / 語言">🌐 <span id="langBtnLabel"></span></button>
+  </div>
+  <nav class="max-w-5xl mx-auto px-4 pb-2 flex gap-2 overflow-x-auto" role="tablist">
+    <button type="button" role="tab" data-tab="adventure" class="tab-btn flex-1 rounded-xl px-3 py-2 font-bold text-sm sm:text-base transition" data-i18n="tabAdventure"></button>
+    <button type="button" role="tab" data-tab="search" class="tab-btn flex-1 rounded-xl px-3 py-2 font-bold text-sm sm:text-base transition" data-i18n="tabSearch"></button>
+    <button type="button" role="tab" data-tab="cards"  class="tab-btn flex-1 rounded-xl px-3 py-2 font-bold text-sm sm:text-base transition" data-i18n="tabCards"></button>
+    <button type="button" role="tab" data-tab="tasks"  class="tab-btn flex-1 rounded-xl px-3 py-2 font-bold text-sm sm:text-base transition" data-i18n="tabTasks"></button>
+  </nav>
+</header>
+
+<main class="max-w-5xl mx-auto px-4 py-5">
+
+  <div id="configBanner" class="hidden mb-4 rounded-2xl bg-rose-100 border border-rose-300 text-rose-800 p-4 font-semibold" data-i18n="configMissing"></div>
+  <div id="globalError" class="hidden mb-4 rounded-2xl bg-rose-100 border border-rose-300 text-rose-800 p-4 flex items-center gap-3 flex-wrap">
+    <span id="globalErrorText" class="font-semibold flex-1"></span>
+    <button id="retryBtn" type="button" class="rounded-full bg-rose-600 text-white font-bold px-4 py-1.5 hover:bg-rose-700" data-i18n="retry"></button>
+  </div>
+
+  <section id="tab-adventure" class="tab-panel">
+    <div id="adventureArea"></div>
+  </section>
+
+  <!-- ============ Tab: Search ============ -->
+  <section id="tab-search" class="tab-panel">
+    <p class="mb-3 rounded-xl bg-amber-100 px-4 py-3 text-sm font-semibold text-amber-900" data-i18n="searchPrivacy"></p>
+    <form id="searchForm" class="flex gap-2" autocomplete="off">
+      <input id="searchInput" type="text" maxlength="100" required
+        class="flex-1 min-w-0 rounded-2xl border-2 border-indigo-200 focus:border-indigo-500 focus:outline-none px-4 py-3 text-base sm:text-lg bg-white shadow-sm"
+        data-i18n-placeholder="searchPlaceholder">
+      <button id="searchBtn" type="submit"
+        class="rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold px-5 sm:px-8 py-3 shadow active:scale-95 transition disabled:opacity-60 disabled:cursor-not-allowed"
+        data-i18n="searchBtn"></button>
+    </form>
+
+    <div class="mt-3 flex flex-wrap items-center gap-2 text-sm">
+      <span class="text-slate-500 font-semibold" data-i18n="tryThese"></span>
+      <button type="button" class="chip rounded-full bg-white border border-indigo-200 text-indigo-700 px-3 py-1 hover:bg-indigo-50" data-q="光合作用">光合作用</button>
+      <button type="button" class="chip rounded-full bg-white border border-indigo-200 text-indigo-700 px-3 py-1 hover:bg-indigo-50" data-q="Quang hợp">Quang hợp</button>
+      <button type="button" class="chip rounded-full bg-white border border-indigo-200 text-indigo-700 px-3 py-1 hover:bg-indigo-50" data-q="大象">大象</button>
+      <button type="button" class="chip rounded-full bg-white border border-indigo-200 text-indigo-700 px-3 py-1 hover:bg-indigo-50" data-q="Núi lửa">Núi lửa</button>
+    </div>
+
+    <div id="searchResult" class="mt-5"></div>
+  </section>
+
+  <!-- ============ Tab: Flashcards ============ -->
+  <section id="tab-cards" class="tab-panel hidden">
+    <div id="cardsArea"></div>
+  </section>
+
+  <!-- ============ Tab: Tasks ============ -->
+  <section id="tab-tasks" class="tab-panel hidden">
+    <div id="tasksArea"></div>
+  </section>
+</main>
+
+<footer class="max-w-5xl mx-auto px-4 pb-8 text-center text-xs text-slate-400" data-i18n="footer"></footer>
+
+<!-- ============ Loading overlay ============ -->
+<div id="overlay" class="hidden fixed inset-0 z-40 bg-white/70 backdrop-blur-sm flex flex-col items-center justify-center gap-4">
+  <div class="spinner"></div>
+  <p id="overlayText" class="font-bold text-indigo-700"></p>
+</div>
+
+<!-- ============ Toast ============ -->
+<div id="toastHost" class="fixed left-1/2 bottom-24 z-50 w-0"></div>
+<div id="msgToast" class="hidden fixed left-1/2 -translate-x-1/2 bottom-6 z-50 max-w-[90vw] rounded-full bg-slate-800 text-white px-5 py-2.5 text-sm font-semibold shadow-lg"></div>
+
+<script>
+/* =====================================================================
+ * 設定：貼上 GAS 部署後取得的 Web App URL（以 /exec 結尾）
+ * ===================================================================== */
+// 由 Apps Script 提供網頁時，下一行會被自動換成 Web App 網址；
+// 若改為在本機直接開啟此檔，則使用 LOCAL_API_URL。
+const SERVER_API_URL = '';
+const LOCAL_API_URL = 'https://script.google.com/macros/s/AKfycbyw4G040WcBKK98rIyrxGFh1ZarzTYZ3x2djCYQ3xw2S9mA451m_V9sCv8ZWBurvhiIWA/exec';
+const API_URL = (SERVER_API_URL && SERVER_API_URL.indexOf('<' + '?') === -1) ? SERVER_API_URL : LOCAL_API_URL;
+const REQUEST_TIMEOUT_MS = 45000;
+
+/* =====================================================================
+ * 介面語系字典（功能 C）
+ * ===================================================================== */
+const I18N = {
+  'zh-TW': {
+    langLabel: 'Tiếng Việt',
+    appTitle: '中越雙語學習樂園',
+    appSub: '一起學中文與越南文吧！',
+    points: '積分',
+    tabSearch: '🔍 搜尋',
+    tabCards: '🃏 單字卡',
+    tabTasks: '🏆 任務',
+    tabAdventure: '🗺️ 探險',
+    searchPlaceholder: '輸入中文或越南文，例如：光合作用',
+    searchPrivacy: '搜尋內容會記錄在試算表。請不要輸入真實姓名、住址、電話、學校或其他個人資料。',
+    searchBtn: '搜尋',
+    tryThese: '試試看：',
+    zhPanel: '繁體中文',
+    viPanel: '越南文',
+    searching: '搜尋中，請稍等…',
+    yourSearch: '你搜尋的是',
+    translatedTo: '翻譯成',
+    noResult: '找不到相關資料，換個關鍵字試試吧！',
+    machineNote: '🤖 機器翻譯',
+    readMore: '閱讀維基百科 ↗',
+    saveBtn: '⭐ 收藏到我的單字庫',
+    saving: '儲存中…',
+    saved: '收藏成功！',
+    savedDup: '這個單字已經收藏過囉！',
+    saveFail: '收藏失敗，請再試一次。',
+    listen: '播放發音',
+    noVoice: '這台裝置找不到對應語音，請換個瀏覽器試試。',
+    noSpeech: '這個瀏覽器不支援語音朗讀。',
+    loading: '載入中…',
+    cardsEmpty: '還沒有單字卡，先去搜尋並收藏吧！',
+    cardHint: '點一下卡片翻面',
+    cardFront: '中文',
+    cardBack: '越南文',
+    prev: '← 上一張',
+    next: '下一張 →',
+    shuffle: '🔀 洗牌',
+    markLearned: '✅ 我學會了',
+    unmarkLearned: '↩ 取消已學會',
+    learnedBadge: '已學會',
+    progress: '第 {n} / {total} 張　已學會 {learned} 張',
+    tasksEmpty: '目前沒有任務。',
+    taskDoneCount: '已完成 {n} / {total} 個任務',
+    taskComplete: '完成任務',
+    taskCompleted: '已完成 ✓',
+    completing: '更新中…',
+    taskFail: '更新任務失敗，請再試一次。',
+    taskAlready: '這個任務已經完成囉！',
+    pointsEarned: '+{n} 分！',
+    pointsUnit: '分',
+    retry: '重試',
+    loadFail: '資料載入失敗：{msg}',
+    searchFail: '搜尋失敗：{msg}',
+    configMissing: '⚠️ 尚未設定後端網址：請開啟 index.html，把 API_URL 改成 Google Apps Script 的 Web App URL。',
+    timeout: '連線逾時',
+    footer: '資料來源：Wikipedia｜翻譯：Google｜學習紀錄存放於 Google Sheets'
+  },
+  'vi': {
+    langLabel: '繁體中文',
+    appTitle: 'Vui học Hoa – Việt',
+    appSub: 'Cùng học tiếng Trung và tiếng Việt nhé!',
+    points: 'Điểm',
+    tabSearch: '🔍 Tìm kiếm',
+    tabCards: '🃏 Thẻ từ vựng',
+    tabTasks: '🏆 Nhiệm vụ',
+    tabAdventure: '🗺️ Khám phá',
+    searchPlaceholder: 'Nhập tiếng Trung hoặc tiếng Việt, ví dụ: Quang hợp',
+    searchPrivacy: 'Nội dung tìm kiếm được lưu trong bảng tính. Đừng nhập tên thật, địa chỉ, số điện thoại, trường học hoặc thông tin cá nhân khác.',
+    searchBtn: 'Tìm',
+    tryThese: 'Thử xem:',
+    zhPanel: 'Tiếng Trung phồn thể',
+    viPanel: 'Tiếng Việt',
+    searching: 'Đang tìm, vui lòng đợi…',
+    yourSearch: 'Bạn đã tìm',
+    translatedTo: 'Dịch thành',
+    noResult: 'Không tìm thấy dữ liệu, hãy thử từ khóa khác nhé!',
+    machineNote: '🤖 Dịch máy',
+    readMore: 'Đọc trên Wikipedia ↗',
+    saveBtn: '⭐ Lưu vào kho từ vựng',
+    saving: 'Đang lưu…',
+    saved: 'Đã lưu thành công!',
+    savedDup: 'Từ này đã được lưu rồi!',
+    saveFail: 'Lưu không thành công, hãy thử lại.',
+    listen: 'Nghe phát âm',
+    noVoice: 'Thiết bị này không có giọng đọc phù hợp, hãy thử trình duyệt khác.',
+    noSpeech: 'Trình duyệt này không hỗ trợ đọc thành tiếng.',
+    loading: 'Đang tải…',
+    cardsEmpty: 'Chưa có thẻ từ vựng, hãy đi tìm kiếm và lưu từ nhé!',
+    cardHint: 'Chạm vào thẻ để lật',
+    cardFront: 'Tiếng Trung',
+    cardBack: 'Tiếng Việt',
+    prev: '← Thẻ trước',
+    next: 'Thẻ sau →',
+    shuffle: '🔀 Xáo thẻ',
+    markLearned: '✅ Em đã thuộc',
+    unmarkLearned: '↩ Bỏ đánh dấu',
+    learnedBadge: 'Đã thuộc',
+    progress: 'Thẻ {n} / {total}　Đã thuộc {learned} thẻ',
+    tasksEmpty: 'Hiện chưa có nhiệm vụ.',
+    taskDoneCount: 'Đã hoàn thành {n} / {total} nhiệm vụ',
+    taskComplete: 'Hoàn thành',
+    taskCompleted: 'Đã xong ✓',
+    completing: 'Đang cập nhật…',
+    taskFail: 'Cập nhật nhiệm vụ không thành công, hãy thử lại.',
+    taskAlready: 'Nhiệm vụ này đã hoàn thành rồi!',
+    pointsEarned: '+{n} điểm!',
+    pointsUnit: 'điểm',
+    retry: 'Thử lại',
+    loadFail: 'Tải dữ liệu thất bại: {msg}',
+    searchFail: 'Tìm kiếm thất bại: {msg}',
+    configMissing: '⚠️ Chưa cấu hình địa chỉ máy chủ: hãy mở index.html và đổi API_URL thành Web App URL của Google Apps Script.',
+    timeout: 'Hết thời gian kết nối',
+    footer: 'Nguồn dữ liệu: Wikipedia｜Dịch: Google｜Lịch sử học tập lưu trong Google Sheets'
+  }
+};
+
+/* =====================================================================
+ * 狀態
+ * ===================================================================== */
+const LS = { LANG: 'zvl_lang', LEARNED: 'zvl_learned', BONUS: 'zvl_bonus' };
+
+const state = {
+  lang: 'zh-TW',
+  tab: 'adventure',
+  vocab: [],
+  tasks: [],
+  serverPoints: 0,
+  bonusPoints: 0,            // 收藏詞彙獲得的積分（僅存於本機瀏覽器）
+  learned: new Set(),
+  deck: [],
+  cardIndex: 0,
+  flipped: false,
+  lastResult: null,
+  lastSaved: false,
+  searchToken: 0,
+  initError: null
+};
+
+/* =====================================================================
+ * 小工具
+ * ===================================================================== */
+const $ = (sel, root) => (root || document).querySelector(sel);
+const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+
+function t(key, vars) {
+  const dict = I18N[state.lang] || I18N['zh-TW'];
+  let s = dict[key];
+  if (s === undefined) s = I18N['zh-TW'][key];
+  if (s === undefined) return key;
+  if (vars) Object.keys(vars).forEach(k => { s = s.split('{' + k + '}').join(vars[k]); });
+  return s;
+}
+
+function esc(v) {
+  return String(v === undefined || v === null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function safeUrl(u) {
+  return /^https:\/\//i.test(String(u || '')) ? String(u) : '';
+}
+
+function lsGet(k, fallback) {
+  try { const v = localStorage.getItem(k); return v === null ? fallback : v; } catch (e) { return fallback; }
+}
+function lsSet(k, v) {
+  try { localStorage.setItem(k, v); } catch (e) { /* 隱私模式等情況略過 */ }
+}
+
+function isConfigured() {
+  return /^https:\/\/script\.google(usercontent)?\.com\//i.test(API_URL);
+}
+
+/* =====================================================================
+ * 後端 API
+ * ===================================================================== */
+async function fetchWithTimeout(url, options) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    return await fetch(url, Object.assign({}, options, { signal: ctrl.signal }));
+  } catch (err) {
+    if (err && err.name === 'AbortError') throw new Error(t('timeout'));
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function apiGet(params) {
+  if (!isConfigured()) throw new Error('API_URL not configured');
+  const qs = Object.keys(params).map(k => encodeURIComponent(k) + '=' + encodeURIComponent(params[k])).join('&');
+  const res = await fetchWithTimeout(API_URL + '?' + qs, { method: 'GET' });
+  const data = await res.json();
+  if (!data.ok) throw new Error(data.error || 'API error');
+  return data;
+}
+
+async function apiPost(payload) {
+  if (!isConfigured()) throw new Error('API_URL not configured');
+  // text/plain 可避免 CORS 預檢（GAS 不支援 OPTIONS）
+  const res = await fetchWithTimeout(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  if (!data.ok) throw new Error(data.error || 'API error');
+  return data;
+}
+
+/* =====================================================================
+ * 語系
+ * ===================================================================== */
+function detectInitialLang() {
+  const saved = lsGet(LS.LANG, '');
+  if (saved === 'zh-TW' || saved === 'vi') return saved;
+  const nav = (navigator.language || '').toLowerCase();
+  return nav.indexOf('vi') === 0 ? 'vi' : 'zh-TW';
+}
+
+function applyI18n() {
+  document.documentElement.lang = state.lang;
+  $$('[data-i18n]').forEach(el => { el.textContent = t(el.getAttribute('data-i18n')); });
+  $$('[data-i18n-placeholder]').forEach(el => { el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder'))); });
+  $('#langBtnLabel').textContent = t('langLabel');
+  if (state.initError) showGlobalError(state.initError);
+}
+
+function setLang(lang) {
+  state.lang = lang;
+  lsSet(LS.LANG, lang);
+  applyI18n();
+  renderAll();
+}
+
+/* =====================================================================
+ * 語音朗讀（Web Speech API）
+ * ===================================================================== */
+let voicesCache = [];
+function loadVoices() {
+  if (!('speechSynthesis' in window)) return;
+  voicesCache = window.speechSynthesis.getVoices() || [];
+}
+if ('speechSynthesis' in window) {
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function pickVoice(langTag) {
+  const want = langTag.toLowerCase();
+  const prefix = want.split('-')[0];
+  let v = voicesCache.find(x => x.lang && x.lang.toLowerCase().replace('_', '-') === want);
+  if (!v) v = voicesCache.find(x => x.lang && x.lang.toLowerCase().indexOf(prefix) === 0);
+  return v || null;
+}
+
+function speak(text, langTag) {
+  if (!text) return;
+  if (!('speechSynthesis' in window)) { showMsg(t('noSpeech')); return; }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = langTag;
+  u.rate = 0.85;
+  const voice = pickVoice(langTag);
+  if (voice) u.voice = voice;
+  else if (voicesCache.length && langTag === 'vi-VN') showMsg(t('noVoice'));
+  window.speechSynthesis.speak(u);
+}
+
+/* =====================================================================
+ * 提示訊息 / Loading
+ * ===================================================================== */
+let msgTimer = null;
+function showMsg(text) {
+  const el = $('#msgToast');
+  el.textContent = text;
+  el.classList.remove('hidden');
+  clearTimeout(msgTimer);
+  msgTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+}
+
+function showPointsPop(n, messageKey) {
+  const host = $('#toastHost');
+  const el = document.createElement('div');
+  el.className = 'pop-toast absolute left-0 whitespace-nowrap rounded-full bg-amber-400 text-white font-extrabold text-2xl px-6 py-3 shadow-xl';
+  el.textContent = '⭐ ' + t(messageKey || 'pointsEarned', { n: n });
+  host.appendChild(el);
+  setTimeout(() => el.remove(), 2300);
+}
+
+function showOverlay(text) {
+  $('#overlayText').textContent = text || t('loading');
+  $('#overlay').classList.remove('hidden');
+}
+function hideOverlay() { $('#overlay').classList.add('hidden'); }
+
+function showGlobalError(msg) {
+  $('#globalErrorText').textContent = msg;
+  $('#globalError').classList.remove('hidden');
+}
+function hideGlobalError() { $('#globalError').classList.add('hidden'); }
+
+/* =====================================================================
+ * 積分
+ * ===================================================================== */
+function totalPoints() { return state.serverPoints + state.bonusPoints; }
+
+function renderPoints() { $('#pointsValue').textContent = String(totalPoints()); }
+
+function addBonus(n) {
+  state.bonusPoints += n;
+  lsSet(LS.BONUS, String(state.bonusPoints));
+  renderPoints();
+}
+
+/* =====================================================================
+ * 分頁
+ * ===================================================================== */
+function switchTab(name) {
+  state.tab = name;
+  $$('.tab-panel').forEach(p => p.classList.add('hidden'));
+  $('#tab-' + name).classList.remove('hidden');
+  $$('.tab-btn').forEach(b => {
+    const active = b.getAttribute('data-tab') === name;
+    b.className = 'tab-btn flex-1 rounded-xl px-3 py-2 font-bold text-sm sm:text-base transition ' +
+      (active ? 'bg-indigo-600 text-white shadow' : 'bg-indigo-50 text-indigo-700 hover:bg-indigo-100');
+    b.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  if (name === 'cards') renderCards();
+  if (name === 'tasks') renderTasks();
+  if (name === 'adventure') renderAdventure();
+}
+
+/* =====================================================================
+ * 搜尋
+ * ===================================================================== */
+async function doSearch(q) {
+  q = String(q || '').trim();
+  if (!q) return;
+  const token = ++state.searchToken;
+  const btn = $('#searchBtn');
+  btn.disabled = true;
+  hideGlobalError();
+  state.lastResult = null;
+  state.lastSaved = false;
+  $('#searchResult').innerHTML = skeletonHtml();
+
+  try {
+    const data = await apiGet({ action: 'webSearch', q: q });
+    if (token !== state.searchToken) return;      // 已有更新的搜尋，忽略舊結果
+    state.lastResult = data;
+    renderSearchResult();
+  } catch (err) {
+    if (token !== state.searchToken) return;
+    $('#searchResult').innerHTML = '';
+    showGlobalError(t('searchFail', { msg: err.message }));
+    $('#retryBtn').onclick = () => doSearch(q);
+  } finally {
+    if (token === state.searchToken) btn.disabled = false;
+  }
+}
+
+function skeletonHtml() {
+  return '<div class="text-center text-indigo-600 font-bold mb-3">' + esc(t('searching')) + '</div>' +
+    '<div class="grid md:grid-cols-2 gap-4">' +
+    '<div class="skeleton rounded-3xl h-56"></div><div class="skeleton rounded-3xl h-56"></div></div>';
+}
+
+function panelHtml(kind, res, fallbackTitle) {
+  const isZh = kind === 'zh';
+  const speakLang = isZh ? 'zh-TW' : 'vi-VN';
+  const title = (res && res.title) || fallbackTitle || '';
+  const color = isZh ? 'border-rose-200 bg-rose-50' : 'border-emerald-200 bg-emerald-50';
+  const badge = isZh ? 'bg-rose-500' : 'bg-emerald-600';
+  const flag = isZh ? '🇹🇼' : '🇻🇳';
+
+  let body;
+  if (res && res.found) {
+    const img = safeUrl(res.thumbnail);
+    const link = safeUrl(res.url);
+    body =
+      (img ? '<img src="' + esc(img) + '" alt="' + esc(title) + '" loading="lazy" class="float-right ml-3 mb-2 w-24 h-24 sm:w-28 sm:h-28 object-cover rounded-2xl border border-white shadow">' : '') +
+      '<p class="leading-relaxed text-slate-700 text-sm sm:text-base">' + esc(res.extract) + '</p>' +
+      '<div class="clear-both mt-3 flex flex-wrap items-center gap-3 text-sm">' +
+        (res.machine_translated ? '<span class="rounded-full bg-amber-100 text-amber-800 px-2.5 py-0.5 font-semibold">' + esc(t('machineNote')) + '</span>' : '') +
+        (link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener noreferrer" class="text-indigo-600 font-semibold hover:underline">' + esc(t('readMore')) + '</a>' : '') +
+      '</div>';
+  } else {
+    body = '<p class="text-slate-500 py-6 text-center">' + esc(t('noResult')) + '</p>';
+  }
+
+  return '<article class="rounded-3xl border-2 ' + color + ' p-4 sm:p-5 shadow-sm">' +
+    '<div class="flex items-center gap-2 mb-3">' +
+      '<span class="text-xl" aria-hidden="true">' + flag + '</span>' +
+      '<span class="text-xs font-bold text-white rounded-full px-2.5 py-1 ' + badge + '">' + esc(t(isZh ? 'zhPanel' : 'viPanel')) + '</span>' +
+    '</div>' +
+    '<div class="flex items-center gap-2 mb-2">' +
+      '<h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 break-words flex-1">' + esc(title) + '</h2>' +
+      (title ? '<button type="button" data-speak="' + esc(title) + '" data-lang="' + speakLang + '" class="shrink-0 w-11 h-11 rounded-full bg-white border-2 border-indigo-200 text-xl hover:bg-indigo-50 active:scale-90 transition" aria-label="' + esc(t('listen')) + '">🔊</button>' : '') +
+    '</div>' +
+    body +
+  '</article>';
+}
+
+function renderSearchResult() {
+  const r = state.lastResult;
+  const host = $('#searchResult');
+  if (!r) { host.innerHTML = ''; return; }
+
+  const arrowTarget = r.detected_lang === 'zh-TW' ? r.vi_query : r.zh_query;
+  const hasAny = (r.zh_result && r.zh_result.found) || (r.vi_result && r.vi_result.found);
+
+  host.innerHTML =
+    '<div class="mb-3 flex flex-wrap items-center gap-2 text-sm sm:text-base">' +
+      '<span class="text-slate-500">' + esc(t('yourSearch')) + '</span>' +
+      '<span class="font-extrabold text-indigo-700">' + esc(r.original) + '</span>' +
+      (arrowTarget ? '<span class="text-slate-400">→ ' + esc(t('translatedTo')) + '</span><span class="font-extrabold text-emerald-700">' + esc(arrowTarget) + '</span>' : '') +
+    '</div>' +
+    '<div class="grid md:grid-cols-2 gap-4">' +
+      panelHtml('zh', r.zh_result, r.zh_query) +
+      panelHtml('vi', r.vi_result, r.vi_query) +
+    '</div>' +
+    '<div class="mt-5 text-center">' +
+      '<button id="saveBtn" type="button" ' + (!hasAny || state.lastSaved ? 'disabled ' : '') +
+        'class="rounded-full bg-amber-400 hover:bg-amber-500 text-white font-extrabold text-base sm:text-lg px-7 py-3 shadow-md active:scale-95 transition disabled:opacity-50 disabled:cursor-not-allowed">' +
+        esc(t(state.lastSaved ? 'savedDup' : 'saveBtn')) + '</button>' +
+    '</div>';
+}
+
+async function saveCurrentResult() {
+  const r = state.lastResult;
+  if (!r || state.lastSaved) return;
+
+  const zhRes = r.zh_result || {};
+  const viRes = r.vi_result || {};
+  const payload = {
+    action: 'saveVocab',
+    zh_tw: zhRes.title || r.zh_query || '',
+    vi_vn: viRes.title || r.vi_query || '',
+    category: '網路搜尋收藏',
+    web_summary_zh: zhRes.extract || '',
+    web_summary_vi: viRes.extract || ''
+  };
+
+  showOverlay(t('saving'));
+  try {
+    const res = await apiPost(payload);
+    state.lastSaved = true;
+    if (res.saved) {
+      addBonus(res.pointsAwarded || 0);
+      showPointsPop(res.pointsAwarded || 0);
+      showMsg(t('saved'));
+      // 同步本機詞彙庫，單字卡立即可用
+      state.vocab.push({
+        id: res.id, zh_tw: payload.zh_tw, vi_vn: payload.vi_vn, category: payload.category,
+        web_summary_zh: payload.web_summary_zh, web_summary_vi: payload.web_summary_vi
+      });
+      rebuildDeck(true);
+    } else {
+      showMsg(t('savedDup'));
+    }
+    renderSearchResult();
+  } catch (err) {
+    showMsg(t('saveFail'));
+  } finally {
+    hideOverlay();
+  }
+}
+
+/* =====================================================================
+ * 單字卡
+ * ===================================================================== */
+function usableVocab() {
+  return state.vocab.filter(v => String(v.zh_tw || '').trim() && String(v.vi_vn || '').trim());
+}
+
+function rebuildDeck(keepPosition) {
+  const cur = state.deck[state.cardIndex];
+  state.deck = usableVocab();
+  if (keepPosition && cur) {
+    const i = state.deck.findIndex(v => v.id === cur.id);
+    state.cardIndex = i >= 0 ? i : 0;
+  } else {
+    state.cardIndex = 0;
+  }
+  state.flipped = false;
+}
+
+function shuffleDeck() {
+  const a = state.deck.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  state.deck = a;
+  state.cardIndex = 0;
+  state.flipped = false;
+  renderCards();
+}
+
+function saveLearned() { lsSet(LS.LEARNED, JSON.stringify(Array.from(state.learned))); }
+
+function renderCards() {
+  const host = $('#cardsArea');
+  if (!state.deck.length) {
+    host.innerHTML = '<div class="rounded-3xl bg-white border-2 border-dashed border-indigo-200 p-10 text-center text-slate-500 font-semibold">' +
+      '<div class="text-5xl mb-3" aria-hidden="true">🃏</div>' + esc(t('cardsEmpty')) + '</div>';
+    return;
+  }
+
+  const c = state.deck[state.cardIndex];
+  const learned = state.learned.has(String(c.id));
+  const learnedCount = state.deck.filter(v => state.learned.has(String(v.id))).length;
+  const summaryVi = String(c.web_summary_vi || '').trim();
+
+  host.innerHTML =
+    '<p class="text-center text-sm font-bold text-indigo-600 mb-3">' +
+      esc(t('progress', { n: state.cardIndex + 1, total: state.deck.length, learned: learnedCount })) + '</p>' +
+
+    '<div class="flip-scene max-w-xl mx-auto">' +
+      '<div id="flipCard" class="flip-card h-72 sm:h-80 cursor-pointer ' + (state.flipped ? 'is-flipped' : '') + '" role="button" tabindex="0" aria-label="' + esc(t('cardHint')) + '">' +
+        // 正面：中文
+        '<div class="flip-face rounded-3xl bg-gradient-to-br from-rose-100 to-amber-100 border-4 border-rose-200 shadow-lg flex flex-col items-center justify-center p-6 text-center">' +
+          '<span class="absolute top-3 left-4 text-xs font-bold text-rose-600">🇹🇼 ' + esc(t('cardFront')) + '</span>' +
+          (learned ? '<span class="absolute top-3 right-4 text-xs font-bold bg-emerald-500 text-white rounded-full px-2.5 py-1">✓ ' + esc(t('learnedBadge')) + '</span>' : '') +
+          '<div class="text-3xl sm:text-4xl font-extrabold text-slate-800 break-words max-w-full">' + esc(c.zh_tw) + '</div>' +
+          '<button type="button" data-speak="' + esc(c.zh_tw) + '" data-lang="zh-TW" class="mt-5 w-14 h-14 rounded-full bg-white border-2 border-rose-200 text-2xl hover:bg-rose-50 active:scale-90 transition" aria-label="' + esc(t('listen')) + '">🔊</button>' +
+          '<span class="absolute bottom-3 text-xs text-slate-500">' + esc(t('cardHint')) + '</span>' +
+        '</div>' +
+        // 背面：越南文 + 說明
+        '<div class="flip-face flip-back rounded-3xl bg-gradient-to-br from-emerald-100 to-sky-100 border-4 border-emerald-200 shadow-lg flex flex-col items-center justify-center p-6 text-center">' +
+          '<span class="absolute top-3 left-4 text-xs font-bold text-emerald-700">🇻🇳 ' + esc(t('cardBack')) + '</span>' +
+          (c.category ? '<span class="absolute top-3 right-4 text-xs font-semibold bg-white/80 text-slate-600 rounded-full px-2.5 py-1">' + esc(c.category) + '</span>' : '') +
+          '<div class="text-3xl sm:text-4xl font-extrabold text-slate-800 break-words max-w-full">' + esc(c.vi_vn) + '</div>' +
+          '<button type="button" data-speak="' + esc(c.vi_vn) + '" data-lang="vi-VN" class="mt-4 w-14 h-14 rounded-full bg-white border-2 border-emerald-200 text-2xl hover:bg-emerald-50 active:scale-90 transition" aria-label="' + esc(t('listen')) + '">🔊</button>' +
+          (summaryVi ? '<p class="clamp-6 mt-4 text-xs sm:text-sm text-slate-600 leading-relaxed max-w-md">' + esc(summaryVi.length > 160 ? summaryVi.substring(0, 160) + '…' : summaryVi) + '</p>' : '') +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="max-w-xl mx-auto mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2">' +
+      '<button type="button" id="prevCard" class="rounded-2xl bg-white border-2 border-indigo-200 text-indigo-700 font-bold py-2.5 hover:bg-indigo-50 active:scale-95 transition">' + esc(t('prev')) + '</button>' +
+      '<button type="button" id="nextCard" class="rounded-2xl bg-indigo-600 text-white font-bold py-2.5 hover:bg-indigo-700 active:scale-95 transition">' + esc(t('next')) + '</button>' +
+      '<button type="button" id="shuffleCards" class="rounded-2xl bg-white border-2 border-indigo-200 text-indigo-700 font-bold py-2.5 hover:bg-indigo-50 active:scale-95 transition">' + esc(t('shuffle')) + '</button>' +
+      '<button type="button" id="learnedBtn" class="rounded-2xl font-bold py-2.5 active:scale-95 transition ' +
+        (learned ? 'bg-slate-200 text-slate-700 hover:bg-slate-300' : 'bg-emerald-500 text-white hover:bg-emerald-600') + '">' +
+        esc(t(learned ? 'unmarkLearned' : 'markLearned')) + '</button>' +
+    '</div>';
+
+  const card = $('#flipCard');
+  const flip = () => { state.flipped = !state.flipped; card.classList.toggle('is-flipped', state.flipped); };
+  card.addEventListener('click', flip);
+  card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+
+  $('#prevCard').onclick = () => { moveCard(-1); };
+  $('#nextCard').onclick = () => { moveCard(1); };
+  $('#shuffleCards').onclick = shuffleDeck;
+  $('#learnedBtn').onclick = () => {
+    const id = String(c.id);
+    if (state.learned.has(id)) state.learned.delete(id); else state.learned.add(id);
+    saveLearned();
+    renderCards();
+  };
+}
+
+function moveCard(delta) {
+  const n = state.deck.length;
+  if (!n) return;
+  state.cardIndex = (state.cardIndex + delta + n) % n;
+  state.flipped = false;
+  renderCards();
+}
+
+/* =====================================================================
+ * 任務
+ * ===================================================================== */
+function renderTasks() {
+  const host = $('#tasksArea');
+  if (!state.tasks.length) {
+    host.innerHTML = '<div class="rounded-3xl bg-white border-2 border-dashed border-indigo-200 p-10 text-center text-slate-500 font-semibold">' +
+      '<div class="text-5xl mb-3" aria-hidden="true">🏆</div>' + esc(t('tasksEmpty')) + '</div>';
+    return;
+  }
+
+  const done = state.tasks.filter(x => x.completed).length;
+  const primaryIsVi = state.lang === 'vi';
+
+  const items = state.tasks.map(task => {
+    const main = primaryIsVi ? (task.question_vi || task.question_zh) : (task.question_zh || task.question_vi);
+    const sub = primaryIsVi ? task.question_zh : task.question_vi;
+    return '<li class="rounded-3xl border-2 p-4 flex items-center gap-3 ' +
+        (task.completed ? 'bg-emerald-50 border-emerald-200' : 'bg-white border-indigo-100 shadow-sm') + '">' +
+      '<div class="text-3xl" aria-hidden="true">' + (task.completed ? '✅' : '🎯') + '</div>' +
+      '<div class="flex-1 min-w-0">' +
+        '<p class="font-extrabold text-slate-800 break-words">' + esc(main) + '</p>' +
+        (sub && sub !== main ? '<p class="text-sm text-slate-500 break-words">' + esc(sub) + '</p>' : '') +
+        '<span class="inline-block mt-1 text-xs font-bold bg-amber-100 text-amber-800 rounded-full px-2.5 py-0.5">⭐ ' + esc(task.points) + ' ' + esc(t('pointsUnit')) + '</span>' +
+      '</div>' +
+      '<button type="button" data-task="' + esc(task.task_id) + '" ' + (task.completed ? 'disabled ' : '') +
+        'class="shrink-0 rounded-full font-bold px-4 py-2 text-sm transition active:scale-95 ' +
+        (task.completed ? 'bg-emerald-200 text-emerald-800 cursor-default' : 'bg-indigo-600 text-white hover:bg-indigo-700') + '">' +
+        esc(t(task.completed ? 'taskCompleted' : 'taskComplete')) + '</button>' +
+    '</li>';
+  }).join('');
+
+  host.innerHTML =
+    '<p class="text-center text-sm font-bold text-indigo-600 mb-3">' + esc(t('taskDoneCount', { n: done, total: state.tasks.length })) + '</p>' +
+    '<ul class="grid gap-3 max-w-2xl mx-auto">' + items + '</ul>';
+}
+
+async function completeTask(taskId) {
+  showOverlay(t('completing'));
+  try {
+    const res = await apiPost({ action: 'completeTask', task_id: taskId });
+    const task = state.tasks.find(x => String(x.task_id) === String(taskId));
+    if (task) task.completed = true;
+    state.serverPoints = Number(res.totalPoints) || state.serverPoints;
+    renderPoints();
+    renderTasks();
+    if (res.alreadyCompleted) {
+      showMsg(t('taskAlready'));
+    } else {
+      showPointsPop(res.pointsAwarded || 0);
+    }
+  } catch (err) {
+    showMsg(t('taskFail'));
+  } finally {
+    hideOverlay();
+  }
+}
+
+/* =====================================================================
+ * 初始化載入
+ * ===================================================================== */
+async function loadInitData() {
+  hideGlobalError();
+  state.initError = null;
+
+  if (!isConfigured()) {
+    $('#configBanner').classList.remove('hidden');
+    return;
+  }
+  $('#configBanner').classList.add('hidden');
+
+  showOverlay(t('loading'));
+  try {
+    const data = await apiGet({ action: 'getInitData' });
+    state.vocab = data.vocab || [];
+    state.tasks = data.tasks || [];
+    state.serverPoints = Number(data.totalPoints) || 0;
+    rebuildDeck(false);
+    renderPoints();
+    renderAll();
+  } catch (err) {
+    state.initError = t('loadFail', { msg: err.message });
+    showGlobalError(state.initError);
+    $('#retryBtn').onclick = loadInitData;
+  } finally {
+    hideOverlay();
+  }
+}
+
+function renderAll() {
+  renderPoints();
+  if (state.lastResult) renderSearchResult();
+  renderCards();
+  renderTasks();
+  switchTab(state.tab);
+}
+
+/* =====================================================================
+ * 事件綁定
+ * ===================================================================== */
+function bindEvents() {
+  $('#langBtn').addEventListener('click', () => setLang(state.lang === 'zh-TW' ? 'vi' : 'zh-TW'));
+
+  $$('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.getAttribute('data-tab'))));
+
+  $('#searchForm').addEventListener('submit', e => {
+    e.preventDefault();
+    doSearch($('#searchInput').value);
+  });
+
+  $$('.chip').forEach(c => c.addEventListener('click', () => {
+    const q = c.getAttribute('data-q');
+    $('#searchInput').value = q;
+    doSearch(q);
+  }));
+
+  // 事件委派：發音、收藏、完成任務
+  document.addEventListener('click', e => {
+    const sp = e.target.closest('[data-speak]');
+    if (sp) {
+      e.stopPropagation();
+      speak(sp.getAttribute('data-speak'), sp.getAttribute('data-lang'));
+      return;
+    }
+    const save = e.target.closest('#saveBtn');
+    if (save && !save.disabled) { saveCurrentResult(); return; }
+
+    const tk = e.target.closest('[data-task]');
+    if (tk && !tk.disabled) { completeTask(tk.getAttribute('data-task')); }
+  }, true);
+}
+
+/* =====================================================================
+ * AI 探險課程
+ * ===================================================================== */
+/* ===== 舊版問答式探險模組（2026-12-03 上午版，已停用；可整段刪除，不影響其他功能）=====
+Object.assign(I18N['zh-TW'], {
+  adventureTitle: 'AI 小小探險家', adventureIntro: '跟著小熊貓，一起認識 AI！建議家長陪同。',
+  nickname: '探險暱稱', nicknameHint: '請使用暱稱，不要輸入真實姓名或其他個人資料。',
+  junior: '小探險家（8～9 歲）', senior: '大探險家（10～12 歲）',
+  stage: '第 {n} 關', graduation: '畢業挑戰', locked: '🔒 尚未解鎖',
+  ready: '開始挑戰 →', completedStage: '🏅 已通關，複習', backMap: '← 返回地圖',
+  stepCount: '步驟 {n} / {total}', nextStep: '下一步 →', finishStage: '完成這一關 🎉',
+  compare: '顯示雙語對照', hideCompare: '隱藏雙語對照', more: '想知道更多',
+  correct: '答對了，真棒！', incorrect: '再想想看，不用擔心，可以再試一次！',
+  selectBucket: '選擇這張卡片的分類', trainingMeter: '已標記範例 {n} / {total}（示範，並非真正訓練 AI）',
+  matchPrompt: '選出對應的生活例子', errorPrompt: '找出所有錯誤的句子',
+  foundErrors: '找到 {n} / {total} 個錯誤', activityDone: '完成了！',
+  vocabWord: '收藏關鍵詞', trySearch: '🔍 試試搜尋',
+  adventureLoading: '正在載入探險課程…', adventureFail: '課程載入失敗：{msg}',
+  noLessons: '尚無課程，請先由管理者執行 initSheets()。',
+  progressFail: '進度無法同步：{msg}。本機進度會保留，請按重試。',
+  storageFail: '無法儲存本機備援；關閉網頁後進度可能遺失，請確認瀏覽器儲存設定。',
+  retrySync: '重新同步', syncPending: '進度尚未同步', syncSaved: '進度已同步',
+  certificateTitle: 'AI 小小探險家證書', certificateText: '恭喜 {name} 完成 AI 探險！',
+  defaultNickname: '小探險家', printCertificate: '🖨️ 列印證書',
+  saveWordFail: '收藏失敗：{msg}', noIdentity: '無法產生學習者代碼：{msg}',
+  stars: '星星', unsupportedStep: '不支援的課程步驟：{type}',
+  emptyActivity: '課程互動資料不完整，請通知家長或老師檢查。',
+  nicknameRequired: '請先輸入不含個人資料的暱稱。',
+  starsEarned: '+{n} 顆星！'
+});
+Object.assign(I18N.vi, {
+  adventureTitle: 'Nhà khám phá AI nhỏ', adventureIntro: 'Cùng gấu trúc tìm hiểu AI nhé! Nên học cùng người lớn.',
+  nickname: 'Biệt danh', nicknameHint: 'Chỉ dùng biệt danh, không nhập tên thật hoặc thông tin cá nhân.',
+  junior: 'Khám phá nhỏ (8–9 tuổi)', senior: 'Khám phá lớn (10–12 tuổi)',
+  stage: 'Màn {n}', graduation: 'Thử thách tốt nghiệp', locked: '🔒 Chưa mở khóa',
+  ready: 'Bắt đầu →', completedStage: '🏅 Đã hoàn thành, ôn lại', backMap: '← Về bản đồ',
+  stepCount: 'Bước {n} / {total}', nextStep: 'Bước tiếp →', finishStage: 'Hoàn thành màn này 🎉',
+  compare: 'Hiện đối chiếu hai ngôn ngữ', hideCompare: 'Ẩn đối chiếu', more: 'Tìm hiểu thêm',
+  correct: 'Đúng rồi, giỏi lắm!', incorrect: 'Hãy nghĩ lại nhé, không sao đâu, thử lại nào!',
+  selectBucket: 'Chọn nhóm cho thẻ này', trainingMeter: 'Đã gắn nhãn {n} / {total} ví dụ (chỉ là mô phỏng, không huấn luyện AI thật)',
+  matchPrompt: 'Chọn ví dụ tương ứng trong đời sống', errorPrompt: 'Tìm tất cả câu sai',
+  foundErrors: 'Đã tìm {n} / {total} lỗi', activityDone: 'Hoàn thành rồi!',
+  vocabWord: 'Lưu từ khóa', trySearch: '🔍 Thử tìm kiếm',
+  adventureLoading: 'Đang tải bài khám phá…', adventureFail: 'Không tải được bài học: {msg}',
+  noLessons: 'Chưa có bài học, hãy nhờ quản trị viên chạy initSheets().',
+  progressFail: 'Không đồng bộ được tiến độ: {msg}. Tiến độ trên thiết bị được giữ lại; hãy thử lại.',
+  storageFail: 'Không thể lưu bản dự phòng trên thiết bị; tiến độ có thể mất khi đóng trang. Hãy kiểm tra cài đặt lưu trữ.',
+  retrySync: 'Đồng bộ lại', syncPending: 'Chưa đồng bộ tiến độ', syncSaved: 'Đã đồng bộ tiến độ',
+  certificateTitle: 'Chứng nhận nhà khám phá AI nhỏ', certificateText: 'Chúc mừng {name} đã hoàn thành khám phá AI!',
+  defaultNickname: 'Nhà khám phá nhỏ', printCertificate: '🖨️ In chứng nhận',
+  saveWordFail: 'Không lưu được: {msg}', noIdentity: 'Không tạo được mã người học: {msg}',
+  stars: 'sao', unsupportedStep: 'Loại bước học không được hỗ trợ: {type}',
+  emptyActivity: 'Dữ liệu hoạt động chưa đầy đủ, hãy nhờ người lớn hoặc thầy cô kiểm tra.',
+  nicknameRequired: 'Hãy nhập biệt danh không chứa thông tin cá nhân.',
+  starsEarned: '+{n} sao!'
+});
+
+const ADVENTURE_KEY = 'zvl_adventure_v1';
+const adventure = {
+  id: '', nickname: '', track: 'junior', progress: {}, dirty: {},
+  lessons: null, stage: null, step: 0, compare: false, activity: {},
+  loading: true, error: '', syncError: '', storageError: false, syncing: false
+};
+
+function initAdventure() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(ADVENTURE_KEY) || '{}');
+    adventure.id = typeof saved.id === 'string' && /^[A-Z0-9_-]{4,40}$/.test(saved.id) ? saved.id : '';
+    adventure.nickname = typeof saved.nickname === 'string' ? saved.nickname : '';
+    adventure.track = saved.track === 'senior' ? 'senior' : 'junior';
+    adventure.progress = saved.progress && typeof saved.progress === 'object' ? saved.progress : {};
+    adventure.dirty = saved.dirty && typeof saved.dirty === 'object' ? saved.dirty : {};
+    if (!adventure.id) {
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      adventure.id = 'L' + Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+    }
+    saveAdventureLocal();
+  } catch (err) {
+    adventure.error = t('noIdentity', { msg: err.message });
+    adventure.loading = false;
+  }
+}
+
+function saveAdventureLocal() {
+  try {
+    localStorage.setItem(ADVENTURE_KEY, JSON.stringify({
+      id: adventure.id, nickname: adventure.nickname, track: adventure.track,
+      progress: adventure.progress, dirty: adventure.dirty
+    }));
+    adventure.storageError = false;
+  } catch (err) {
+    adventure.storageError = true;
+    console.error('Cannot save adventure backup', err);
+  }
+}
+
+function progressKey(track, stage) { return track + ':' + stage; }
+function stageProgress(track, stage) {
+  return adventure.progress[progressKey(track, stage)] || { steps_done: 0, stars: 0, completed: false };
+}
+function mergeProgress(a, b) {
+  return {
+    steps_done: Math.max(Number(a.steps_done) || 0, Number(b.steps_done) || 0),
+    stars: Math.max(Number(a.stars) || 0, Number(b.stars) || 0),
+    completed: !!(a.completed || b.completed)
+  };
+}
+
+async function loadAdventure() {
+  if (!adventure.id) return;
+  adventure.loading = true;
+  adventure.error = '';
+  renderAdventure();
+  const results = await Promise.allSettled([
+    apiGet({ action: 'getLessons' }),
+    apiGet({ action: 'getProgress', learner_id: adventure.id })
+  ]);
+  if (results[0].status === 'fulfilled') {
+    adventure.lessons = results[0].value.lessons;
+  } else {
+    adventure.error = t('adventureFail', { msg: results[0].reason.message });
+  }
+  if (results[1].status === 'fulfilled') {
+    const data = results[1].value;
+    if (!adventure.nickname && data.nickname) adventure.nickname = String(data.nickname).slice(0, 20);
+    (data.progress || []).forEach(p => {
+      if ((p.track !== 'junior' && p.track !== 'senior') || p.stage_no < 1 || p.stage_no > 6) return;
+      const key = progressKey(p.track, p.stage_no);
+      const local = stageProgress(p.track, p.stage_no);
+      const merged = mergeProgress(local, p);
+      adventure.progress[key] = merged;
+      if (merged.steps_done > p.steps_done || merged.stars > p.stars || (merged.completed && !p.completed)) {
+        adventure.dirty[key] = true;
+      }
+    });
+    adventure.syncError = '';
+  } else {
+    adventure.syncError = results[1].reason.message;
+  }
+  adventure.loading = false;
+  saveAdventureLocal();
+  renderAdventure();
+  if (results[1].status === 'fulfilled') syncAdventure();
+}
+
+async function syncAdventure() {
+  if (adventure.syncing || !adventure.id) return;
+  adventure.syncing = true;
+  try {
+    for (const key of Object.keys(adventure.dirty)) {
+      const parts = key.split(':');
+      const snapshot = Object.assign({}, adventure.progress[key]);
+      const nickname = adventure.nickname;
+      const result = await apiPost(Object.assign({
+        action: 'saveProgress', learner_id: adventure.id, nickname: nickname,
+        track: parts[0], stage_no: Number(parts[1])
+      }, snapshot));
+      adventure.progress[key] = mergeProgress(adventure.progress[key], result);
+      const current = adventure.progress[key];
+      if (current.steps_done === snapshot.steps_done && current.stars === snapshot.stars &&
+          current.completed === snapshot.completed && nickname === adventure.nickname) delete adventure.dirty[key];
+      saveAdventureLocal();
+    }
+    adventure.syncError = '';
+  } catch (err) {
+    adventure.syncError = err.message;
+  } finally {
+    adventure.syncing = false;
+    if (!document.activeElement || document.activeElement.id !== 'adventureNickname') renderAdventure();
+  }
+  if (!adventure.syncError && Object.keys(adventure.dirty).length) syncAdventure();
+}
+
+function bi(pair, secondary) {
+  if (!Array.isArray(pair)) return '';
+  return String(pair[(state.lang === 'vi' ? 1 : 0) ^ (secondary ? 1 : 0)] || '');
+}
+function speakButton(text, lang) {
+  return text ? '<button type="button" data-speak="' + esc(text) + '" data-lang="' + lang +
+    '" aria-label="' + esc(t('listen')) + '" class="rounded-full bg-white border border-indigo-200 px-3 py-2">🔊</button>' : '';
+}
+function bilingual(pair, className) {
+  const main = bi(pair, false), other = bi(pair, true);
+  const lang = state.lang === 'vi' ? 'vi-VN' : 'zh-TW';
+  const otherLang = state.lang === 'vi' ? 'zh-TW' : 'vi-VN';
+  return '<div class="' + (className || '') + '"><span>' + esc(main) + '</span> ' + speakButton(main, lang) +
+    (adventure.compare && other ? '<div class="mt-1 text-sm text-slate-500">' + esc(other) + ' ' + speakButton(other, otherLang) + '</div>' : '') + '</div>';
+}
+function lessonPair(step, field) { return [step[field + '_zh'] || '', step[field + '_vi'] || '']; }
+function adventureButton(action, label, value, disabled) {
+  return '<button type="button" data-adventure="' + action + '" data-value="' + esc(value === undefined ? '' : value) + '" ' +
+    (disabled ? 'disabled ' : '') + 'class="rounded-2xl bg-indigo-600 text-white font-bold px-5 py-3 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed">' + esc(label) + '</button>';
+}
+function activityButton(action, pair, value, disabled, emoji) {
+  const main = bi(pair), other = bi(pair, true);
+  const lang = state.lang === 'vi' ? 'vi-VN' : 'zh-TW';
+  const otherLang = state.lang === 'vi' ? 'zh-TW' : 'vi-VN';
+  return '<div class="rounded-2xl border-2 border-indigo-200 bg-white p-2"><div class="flex items-center gap-2">' +
+    '<button type="button" data-adventure="' + action + '" data-value="' + esc(value) + '" ' +
+    (disabled ? 'disabled ' : '') + 'class="flex-1 text-left rounded-xl px-3 py-2 font-bold hover:bg-indigo-50 disabled:opacity-50">' +
+    esc((emoji ? emoji + ' ' : '') + main) + '</button>' + speakButton(main, lang) + '</div>' +
+    (adventure.compare && other ? '<div class="px-3 text-sm text-slate-500">' + esc(other) + ' ' + speakButton(other, otherLang) + '</div>' : '') + '</div>';
+}
+function currentStage() {
+  const stages = adventure.lessons && adventure.lessons[adventure.track];
+  return Array.isArray(stages) ? stages.find(s => Number(s.stage_no) === adventure.stage) : null;
+}
+function stageUnlocked(n) { return n === 1 || stageProgress(adventure.track, n - 1).completed; }
+function stageTitle(n) { return n === 6 ? t('graduation') : t('stage', { n: n }); }
+
+function renderAdventure() {
+  const host = $('#adventureArea');
+  if (!host) return;
+  let notice = adventure.storageError ? '<p class="rounded-xl bg-amber-100 p-3 mb-3">' + esc(t('storageFail')) + '</p>' : '';
+  if (adventure.syncError) notice += '<div class="rounded-xl bg-amber-100 p-3 mb-3">' +
+    esc(t('progressFail', { msg: adventure.syncError })) + ' ' + adventureButton('sync', t('retrySync')) + '</div>';
+  else if (Object.keys(adventure.dirty).length) notice += '<p class="text-amber-700 mb-3">' + esc(t('syncPending')) + '</p>';
+  if (adventure.loading) { host.innerHTML = notice + '<p class="p-8 text-center">' + esc(t('adventureLoading')) + '</p>'; return; }
+  if (adventure.error) {
+    host.innerHTML = notice + '<div class="rounded-2xl bg-rose-100 p-4">' + esc(adventure.error) + ' ' +
+      adventureButton('reload', t('retry')) + '</div>';
+    return;
+  }
+  const stages = adventure.lessons && adventure.lessons[adventure.track];
+  if (!Array.isArray(stages) || !stages.length) {
+    host.innerHTML = notice + '<p class="rounded-2xl bg-amber-100 p-4">' + esc(t('noLessons')) + '</p>';
+    return;
+  }
+  const stage = currentStage();
+  if (stage) {
+    host.innerHTML = notice + renderLesson(stage);
+    return;
+  }
+  const totalStars = Object.keys(adventure.progress).filter(k => k.startsWith(adventure.track + ':'))
+    .reduce((n, k) => n + (Number(adventure.progress[k].stars) || 0), 0);
+  host.innerHTML = notice + '<div class="adventure-enter rounded-3xl bg-gradient-to-br from-indigo-100 to-sky-100 p-5 sm:p-8">' +
+    '<h2 class="text-2xl font-extrabold">🐼 ' + esc(t('adventureTitle')) + '</h2><p class="mt-2">' + esc(t('adventureIntro')) + '</p>' +
+    '<label class="block font-bold mt-4" for="adventureNickname">' + esc(t('nickname')) + '</label>' +
+    '<input id="adventureNickname" maxlength="20" value="' + esc(adventure.nickname) + '" class="rounded-xl border-2 border-indigo-200 px-3 py-2 w-full sm:max-w-xs">' +
+    '<p class="text-sm text-slate-600 mt-1">' + esc(t('nicknameHint')) + '</p>' +
+    '<div class="flex flex-wrap gap-2 mt-4">' + adventureButton('track', t('junior'), 'junior', adventure.track === 'junior') +
+    adventureButton('track', t('senior'), 'senior', adventure.track === 'senior') +
+    '<span class="rounded-full bg-amber-100 px-4 py-3 font-bold">⭐ ' + totalStars + ' ' + esc(t('stars')) + '</span></div></div>' +
+    '<div class="grid sm:grid-cols-2 gap-3 mt-4">' + stages.map(s => {
+      const n = Number(s.stage_no), p = stageProgress(adventure.track, n), unlocked = stageUnlocked(n);
+      return '<article class="rounded-3xl bg-white border-2 border-indigo-100 p-5 shadow-sm">' +
+        '<h3 class="font-extrabold text-lg">' + (n === 6 ? '🎓 ' : '🗺️ ') + esc(stageTitle(n)) + '</h3>' +
+        '<p class="text-slate-600 mt-1">' + esc(bi(lessonPair(s.steps[0] || {}, 'title'))) + '</p>' +
+        '<p class="text-amber-700 font-bold my-2">⭐ ' + (Number(p.stars) || 0) + '</p>' +
+        adventureButton('stage', unlocked ? t(p.completed ? 'completedStage' : 'ready') : t('locked'), n, !unlocked) + '</article>';
+    }).join('') + '</div>' +
+    (stageProgress(adventure.track, 6).completed ? renderCertificate() : '');
+}
+
+function renderCertificate() {
+  return '<div id="certificate" class="mt-5 rounded-3xl border-4 border-amber-300 bg-white p-8 text-center">' +
+    '<div class="text-5xl">🎓</div><h2 class="text-2xl font-extrabold mt-3">' + esc(t('certificateTitle')) + '</h2>' +
+    '<p class="text-xl mt-4">' + esc(t('certificateText', { name: adventure.nickname || t('defaultNickname') })) + '</p>' +
+    '<p class="mt-2">' + esc(t(adventure.track)) + '</p><div class="mt-5">' +
+    adventureButton('print', t('printCertificate')) + '</div></div>';
+}
+
+function renderLesson(stage) {
+  const step = stage.steps[adventure.step];
+  if (!step) return '<div class="p-4">' + esc(t('emptyActivity')) + ' ' + adventureButton('map', t('backMap')) + '</div>';
+  const p = step.payload || {}, a = adventure.activity;
+  const feedback = a.answered ? '<div role="status" class="mt-3 rounded-xl ' + (a.good ? 'bg-emerald-100' : 'bg-amber-100') +
+    ' p-3 font-bold">' + esc(t(a.good ? 'correct' : 'incorrect')) + bilingual(a.explanation, 'mt-1') + '</div>' : '';
+  let html = '<div class="adventure-enter"><div class="flex flex-wrap gap-2 items-center mb-3">' +
+    adventureButton('map', t('backMap')) + '<span class="font-bold text-indigo-700">' + esc(stageTitle(adventure.stage)) + ' · ' +
+    esc(t('stepCount', { n: adventure.step + 1, total: stage.steps.length })) + '</span></div>' +
+    '<article class="rounded-3xl border-2 border-indigo-100 bg-white p-5 sm:p-8 shadow">' +
+    '<div class="text-5xl mb-3">' + esc(step.emoji || '🐼') + '</div>' +
+    bilingual(lessonPair(step, 'title'), 'text-2xl font-extrabold') +
+    bilingual(lessonPair(step, 'body'), 'mt-4 leading-relaxed text-lg') +
+    '<div class="mt-3">' + adventureButton('compare', t(adventure.compare ? 'hideCompare' : 'compare')) + '</div>';
+  if (adventure.track === 'senior' && bi(lessonPair(step, 'more'))) {
+    html += '<details class="mt-4 rounded-xl bg-sky-50 p-4"><summary class="font-bold cursor-pointer">' + esc(t('more')) +
+      '</summary>' + bilingual(lessonPair(step, 'more'), 'mt-2') + '</details>';
+  }
+  if (Array.isArray(p.words)) {
+    html += '<div class="flex flex-wrap gap-2 mt-4">' + p.words.map((word, i) =>
+      adventureButton('word', '⭐ ' + bi(word) + ' · ' + t('vocabWord'), i)).join('') + '</div>';
+  }
+  if (p.try && p.try.q) html += '<div class="mt-4">' + adventureButton('search', t('trySearch'), p.try.q) + '</div>';
+  const type = step.step_type;
+  if (type === 'quiz' || type === 'scenario') {
+    if (!Array.isArray(p.opts) || !p.opts.length || !Number.isInteger(p.ans) || !p.opts[p.ans]) html += '<p class="mt-4 text-rose-700">' + esc(t('emptyActivity')) + '</p>';
+    else {
+      if (p.scene) html += bilingual(p.scene, 'mt-5 rounded-2xl bg-sky-50 p-4');
+      html += bilingual(p.q, 'mt-5 font-extrabold text-lg') + '<div class="grid gap-2 mt-3">' +
+        p.opts.map((opt, i) => activityButton('quiz', opt, i, a.done)).join('') + '</div>';
+    }
+  } else if (type === 'sort') {
+    if (!Array.isArray(p.items) || !p.items.length || !Array.isArray(p.buckets) || !p.buckets.length) html += '<p class="mt-4 text-rose-700">' + esc(t('emptyActivity')) + '</p>';
+    else if (!a.done) {
+      const item = p.items[a.index || 0];
+      html += '<div class="mt-5 rounded-2xl bg-sky-50 p-5 text-center"><div class="text-5xl">' + esc(item.e) + '</div>' +
+        (p.hide ? '' : bilingual(item.t, 'font-bold mt-2')) + '<p class="mt-2">' + esc(t('selectBucket')) + '</p></div>' +
+        '<div class="grid sm:grid-cols-2 gap-2 mt-3">' + p.buckets.map((bucket, i) =>
+          activityButton('sort', bucket.t, i, false, bucket.e)).join('') + '</div>';
+      if (p.meter) html += '<p class="mt-2 text-sm text-slate-600">' + esc(t('trainingMeter', { n: a.index || 0, total: p.items.length })) + '</p>';
+    }
+  } else if (type === 'match') {
+    if (!Array.isArray(p.pairs) || !p.pairs.length) html += '<p class="mt-4 text-rose-700">' + esc(t('emptyActivity')) + '</p>';
+    else if (!a.done) {
+      const pair = p.pairs[a.index || 0];
+      html += '<p class="mt-5 font-bold">' + esc(t('matchPrompt')) + '</p>' + bilingual(pair.l, 'mt-2 text-xl font-extrabold') +
+        '<div class="grid gap-2 mt-3">' + p.pairs.map((x, i) => ({ x: x, i: i })).reverse().map(v =>
+          activityButton('match', v.x.r, v.i)).join('') + '</div>';
+    }
+  } else if (type === 'spot_error') {
+    if (!Array.isArray(p.items) || !p.items.some(x => x.wrong)) html += '<p class="mt-4 text-rose-700">' + esc(t('emptyActivity')) + '</p>';
+    else {
+      const found = a.found || [];
+      html += bilingual(p.intro, 'mt-5 font-bold') + '<p class="mt-2">' + esc(t('foundErrors', { n: found.length, total: p.items.filter(x => x.wrong).length })) +
+        '</p><div class="grid gap-2 mt-3">' + p.items.map((item, i) => activityButton('spot', item.t, i, found.includes(i) || a.done, found.includes(i) ? '✓' : '')).join('') + '</div>';
+    }
+  } else if (!['story', 'concept', 'summary'].includes(type)) {
+    html += '<p class="mt-4 text-rose-700">' + esc(t('unsupportedStep', { type: type })) + '</p>';
+  }
+  html += feedback;
+  if (a.done) html += '<p class="mt-3 text-emerald-700 font-bold">✨ ' + esc(t('activityDone')) + '</p>';
+  const canContinue = ['story', 'concept', 'summary'].includes(type) || a.done;
+  html += '<div class="mt-6">' + adventureButton('next', t(adventure.step === stage.steps.length - 1 ? 'finishStage' : 'nextStep'), '', !canContinue) + '</div></article></div>';
+  return html;
+}
+
+function advanceLesson() {
+  const stage = currentStage();
+  if (!stage) return;
+  const step = stage.steps[adventure.step];
+  if (!step || (!['story', 'concept', 'summary'].includes(step.step_type) && !adventure.activity.done)) return;
+  const key = progressKey(adventure.track, adventure.stage);
+  const old = stageProgress(adventure.track, adventure.stage);
+  const done = adventure.step + 1;
+  if (done > old.steps_done) {
+    adventure.progress[key] = {
+      steps_done: done,
+      stars: (Number(old.stars) || 0) + Math.max(0, Number(step.points) || 0),
+      completed: done >= stage.steps.length
+    };
+    adventure.dirty[key] = true;
+    saveAdventureLocal();
+    if (Number(step.points) > 0) showPointsPop(Number(step.points), 'starsEarned');
+    syncAdventure();
+  }
+  if (done >= stage.steps.length) {
+    adventure.stage = null;
+  } else {
+    adventure.step++;
+  }
+  adventure.activity = {};
+  renderAdventure();
+}
+
+async function saveLessonWord(index) {
+  const stage = currentStage(), step = stage && stage.steps[adventure.step];
+  const word = step && step.payload && step.payload.words && step.payload.words[index];
+  if (!Array.isArray(word)) return;
+  showOverlay(t('saving'));
+  try {
+    const data = await apiPost({ action: 'saveVocab', zh_tw: word[0], vi_vn: word[1], category: 'AI 課程關鍵詞' });
+    if (data.saved) {
+      state.vocab.push({ id: data.id, zh_tw: word[0], vi_vn: word[1], category: 'AI 課程關鍵詞' });
+      rebuildDeck(true);
+      addBonus(Number(data.pointsAwarded) || 0);
+      showPointsPop(Number(data.pointsAwarded) || 0);
+    }
+    showMsg(t(data.saved ? 'saved' : 'savedDup'));
+  } catch (err) {
+    showMsg(t('saveWordFail', { msg: err.message }));
+  } finally { hideOverlay(); }
+}
+
+document.addEventListener('change', e => {
+  if (e.target.id !== 'adventureNickname') return;
+  adventure.nickname = e.target.value.trim().slice(0, 20);
+  Object.keys(adventure.progress).forEach(key => { adventure.dirty[key] = true; });
+  saveAdventureLocal();
+  syncAdventure();
+  renderAdventure();
+});
+
+document.addEventListener('click', e => {
+  const button = e.target.closest('[data-adventure]');
+  if (!button || button.disabled) return;
+  const action = button.dataset.adventure, value = button.dataset.value;
+  if (action === 'reload') { loadAdventure(); return; }
+  if (action === 'sync') { loadAdventure(); return; }
+  if (action === 'track') { adventure.track = value; adventure.stage = null; saveAdventureLocal(); renderAdventure(); return; }
+  if (action === 'stage') {
+    if (!adventure.nickname.trim()) { showMsg(t('nicknameRequired')); $('#adventureNickname').focus(); return; }
+    const n = Number(value);
+    if (!stageUnlocked(n)) return;
+    adventure.stage = n;
+    const stage = currentStage();
+    if (!stage || !Array.isArray(stage.steps) || !stage.steps.length) { adventure.stage = null; showMsg(t('emptyActivity')); return; }
+    const progress = stageProgress(adventure.track, n);
+    adventure.step = progress.completed ? 0 : Math.min(Number(progress.steps_done) || 0, stage.steps.length - 1);
+    adventure.activity = {};
+    renderAdventure(); return;
+  }
+  if (action === 'map') { adventure.stage = null; adventure.activity = {}; renderAdventure(); return; }
+  if (action === 'compare') { adventure.compare = !adventure.compare; renderAdventure(); return; }
+  if (action === 'print') { window.print(); return; }
+  if (action === 'next') { advanceLesson(); return; }
+  if (action === 'word') { saveLessonWord(Number(value)); return; }
+  if (action === 'search') { $('#searchInput').value = value; switchTab('search'); doSearch(value); return; }
+  const stage = currentStage(), step = stage && stage.steps[adventure.step];
+  if (!step) return;
+  const p = step.payload || {}, a = adventure.activity, index = Number(value);
+  if (action === 'quiz' && Array.isArray(p.opts) && p.opts[index]) {
+    a.good = index === p.ans;
+    a.done = a.good;
+    a.answered = true;
+    a.explanation = a.good ? p.why : p.hint;
+  } else if (action === 'sort' && Array.isArray(p.items) && p.items[a.index || 0] && Array.isArray(p.buckets) && p.buckets[index]) {
+    const item = p.items[a.index || 0];
+    a.good = index === item.b;
+    a.answered = true;
+    a.explanation = a.good ? item.why : null;
+    if (a.good) { a.index = (a.index || 0) + 1; a.done = a.index >= p.items.length; }
+  } else if (action === 'match' && Array.isArray(p.pairs) && p.pairs[index]) {
+    a.good = index === (a.index || 0);
+    a.answered = true;
+    a.explanation = null;
+    if (a.good) { a.index = (a.index || 0) + 1; a.done = a.index >= p.pairs.length; }
+  } else if (action === 'spot' && Array.isArray(p.items) && p.items[index]) {
+    const item = p.items[index];
+    a.good = !!item.wrong;
+    a.answered = true;
+    a.explanation = item.why;
+    if (a.good) {
+      a.found = a.found || [];
+      if (!a.found.includes(index)) a.found.push(index);
+      a.done = a.found.length === p.items.filter(x => x.wrong).length;
+    }
+  }
+  renderAdventure();
+});
+
+===== 舊版問答式探險模組結束 ===== */
+
+/* =====================================================================
+ * AI 實作探險（功能 D）— 孩子親手做的版本（2026-12-03 下午）
+ * Part 1：字串、共用工具、本機備援與同步
+ * ===================================================================== */
+Object.assign(I18N['zh-TW'], { starsEarned: '+{n} 顆星！' });
+Object.assign(I18N.vi, { starsEarned: '+{n} sao!' });
+
+const AX_KEY = 'zvl_adventure_v2';
+const AX_OLD_KEY = 'zvl_adventure_v1';
+const AX_STAGE_INFO = {
+  1: ['👂', ['讓 AI 聽見、看見、開口說', 'Cho AI nghe, nhìn, nói']],
+  2: ['✏️', ['親手訓練 AI', 'Tự tay huấn luyện AI']],
+  3: ['🛠️', ['AI 工具工坊', 'Xưởng công cụ AI']],
+  4: ['🕵️', ['找出 AI 的弱點', 'Tìm điểm yếu của AI']],
+  5: ['🚀', ['用 AI 完成一件真的事', 'Dùng AI làm việc thật']],
+  6: ['🎓', ['AI 展示日', 'Ngày trình diễn AI']]
+};
+const AX_TAGS = {
+  animal: ['動物', 'động vật'], pet: ['寵物', 'thú cưng'], cute: ['可愛', 'dễ thương'], sea: ['海洋', 'biển'], smart: ['聰明', 'thông minh'],
+  book: ['書', 'sách'], adventure: ['冒險', 'phiêu lưu'], science: ['科學', 'khoa học'], food: ['食物', 'đồ ăn'], sweet: ['甜的', 'ngọt'],
+  fruit: ['水果', 'trái cây'], video: ['影片', 'video'], soup: ['湯類', 'món nước'], game: ['遊戲', 'trò chơi']
+};
+const AXS = {
+  mapTitle: ['AI 實作探險', 'Khám phá AI bằng thực hành'],
+  mapIntro: ['這裡不是考試！你要親手讓 AI 聽、看、學，再用它完成一件真的事。建議家長陪同。', 'Đây không phải bài kiểm tra! Bạn sẽ tự tay cho AI nghe, nhìn, học rồi dùng nó làm việc thật. Nên có người lớn đi cùng.'],
+  nickname: ['探險暱稱（不要寫真實姓名）', 'Biệt danh (không ghi tên thật)'],
+  junior: ['小探險家（8～9 歲）', 'Khám phá nhỏ (8–9 tuổi)'], senior: ['大探險家（10～12 歲）', 'Khám phá lớn (10–12 tuổi)'],
+  stage: ['第 {n} 關', 'Màn {n}'], grad: ['畢業展示', 'Trình diễn tốt nghiệp'], locked: ['🔒 尚未解鎖', '🔒 Chưa mở khóa'],
+  start: ['開始挑戰 →', 'Bắt đầu →'], review: ['🏅 已通關，再玩一次', '🏅 Đã xong, chơi lại'], cont: ['繼續 →', 'Tiếp tục →'],
+  backMap: ['← 返回地圖', '← Về bản đồ'], stepCount: ['步驟 {n} / {total}', 'Bước {n} / {total}'],
+  next: ['下一步 →', 'Bước tiếp →'], prev: ['← 上一步', '← Bước trước'], finishStage: ['完成這一關 🎉', 'Hoàn thành màn này 🎉'],
+  skip: ['略過這一步', 'Bỏ qua bước này'], optionalSkip: ['略過這個工作台 →', 'Bỏ qua bàn này →'],
+  compareOn: ['顯示雙語對照', 'Hiện đối chiếu hai ngôn ngữ'], compareOff: ['隱藏雙語對照', 'Ẩn đối chiếu'],
+  more: ['想知道更多', 'Tìm hiểu thêm'], done: ['完成了！真棒！', 'Xong rồi! Giỏi lắm!'],
+  stageDone: ['🎉 通關了！', '🎉 Đã qua màn!'], needMore: ['還要再完成 {n} 個工作台才能通關。', 'Cần hoàn thành thêm {n} bàn làm việc mới qua màn.'],
+  needStep: ['這一步還沒完成。', 'Bước này chưa xong.'],
+  loadingLessons: ['正在載入探險課程…', 'Đang tải bài khám phá…'], loadFail: ['課程載入失敗：{msg}', 'Không tải được bài học: {msg}'],
+  noLessons: ['尚無課程，請先由管理者執行 initSheets()。', 'Chưa có bài học, hãy nhờ quản trị viên chạy initSheets().'],
+  syncFail: ['進度無法同步：{msg}。本機進度會保留，請按重試。', 'Không đồng bộ được tiến độ: {msg}. Tiến độ trên thiết bị được giữ lại; hãy thử lại.'],
+  retrySync: ['重新同步', 'Đồng bộ lại'], syncPending: ['進度尚未同步', 'Chưa đồng bộ tiến độ'],
+  storageFail: ['無法儲存本機備援；關閉網頁後進度可能遺失。', 'Không lưu được bản dự phòng; tiến độ có thể mất khi đóng trang.'],
+  stars: ['星星', 'sao'], simpleNote: ['💡 這是「簡化示範」，用來看懂 AI 怎麼想，不等於市面上的大型 AI。', '💡 Đây là «mô phỏng đơn giản» để hiểu AI nghĩ thế nào, không bằng AI lớn ngoài thị trường.'],
+  unsupported: ['不支援的課程步驟：{type}', 'Loại bước học không được hỗ trợ: {type}'],
+  actError: ['這個活動發生錯誤：{msg}。可以略過這一步。', 'Hoạt động gặp lỗi: {msg}. Bạn có thể bỏ qua bước này.'],
+  deviceCheck: ['🧪 裝置檢查', '🧪 Kiểm tra thiết bị'], ok: ['可用', 'Dùng được'], no: ['不可用（會改用替代方式）', 'Không dùng được (sẽ dùng cách thay thế)'],
+  devCam: ['相機', 'Camera'], devMic: ['語音辨識', 'Nhận dạng giọng nói'], devTts: ['語音朗讀', 'Đọc thành tiếng'], devFrame: ['嵌入頁面可能限制相機和麥克風；若不能用，每個活動都有替代方式。', 'Trang nhúng có thể chặn camera và micro; nếu không dùng được, mỗi hoạt động đều có cách thay thế.'],
+  privacyNote: ['🔒 影像和聲音不會被我們儲存或上傳；你寫下的短句只會在遮蔽電話、Email、地址後讓家長或老師看到。', '🔒 Chúng tôi không lưu hay tải lên hình ảnh và âm thanh; câu ngắn bạn viết chỉ được người lớn xem sau khi che số điện thoại, Email, địa chỉ.'],
+  piiWarn: ['請不要輸入電話、Email、住址等個人資料！', 'Xin đừng nhập số điện thoại, Email, địa chỉ hay thông tin cá nhân!'],
+  gotIt: ['我了解，開始', 'Mình hiểu, bắt đầu'], workSaved: ['🖼️ 作品已存入「我的作品集」', '🖼️ Đã lưu sản phẩm vào «Bộ sưu tập»']
+};
+
+const ax = {
+  id: '', nickname: '', track: 'junior', progress: {}, dirty: {}, done: {}, works: {}, ai: {}, ctx: {},
+  lessons: null, stage: 0, step: 0, compare: false, loading: true, error: '', syncError: '',
+  storageError: false, syncing: false, st: {}, cleanup: null, trCache: {}
+};
+
+function isVi() { return state.lang === 'vi'; }
+function X(k, v) {
+  const p = AXS[k];
+  let s = p ? p[isVi() ? 1 : 0] : k;
+  if (v) Object.keys(v).forEach(n => { s = s.split('{' + n + '}').join(v[n]); });
+  return s;
+}
+function P(pair, secondary) {
+  if (!Array.isArray(pair)) return String(pair === undefined || pair === null ? '' : pair);
+  return String(pair[(isVi() ? 1 : 0) ^ (secondary ? 1 : 0)] || pair[0] || '');
+}
+function mainLang() { return isVi() ? 'vi-VN' : 'zh-TW'; }
+function otherLang() { return isVi() ? 'zh-TW' : 'vi-VN'; }
+function spk(text, lang) {
+  return text ? '<button type="button" data-speak="' + esc(text) + '" data-lang="' + lang + '" aria-label="' + esc(t('listen')) +
+    '" class="rounded-full bg-white border border-indigo-200 px-2.5 py-1 text-sm align-middle">🔊</button>' : '';
+}
+function BI(pair, cls) {
+  const m = P(pair), o = P(pair, true);
+  return '<div class="' + (cls || '') + '"><span>' + esc(m) + '</span> ' + spk(m, mainLang()) +
+    (ax.compare && o && o !== m ? '<div class="mt-1 text-sm text-slate-500">' + esc(o) + ' ' + spk(o, otherLang()) + '</div>' : '') + '</div>';
+}
+function stepPair(step, f) { return [step[f + '_zh'] || '', step[f + '_vi'] || '']; }
+function axPayload(step) {
+  const p = step.payload || {};
+  return ax.track === 'senior' && p.senior ? Object.assign({}, p, p.senior) : p;
+}
+function axMask(s) {
+  return String(s || '').replace(/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g, '[email]')
+    .replace(/\+?\d[\d\s().\-]{6,}\d/g, '[number]');
+}
+function hasPII(s) { return axMask(s) !== String(s || ''); }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function bind(root, sel, evt, fn) { root.querySelectorAll(sel).forEach(n => n.addEventListener(evt, fn)); }
+function shuffled(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+const CB1 = 'rounded-2xl bg-indigo-600 text-white font-bold px-4 py-2 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed';
+const CB2 = 'rounded-2xl bg-white border-2 border-indigo-300 text-indigo-700 font-bold px-4 py-2 hover:bg-indigo-50 disabled:opacity-50';
+function btn(id, label, cls, extra) { return '<button type="button" id="' + id + '" class="' + (cls || CB1) + '" ' + (extra || '') + '>' + label + '</button>'; }
+function axSpeak(text, lang, rate) {
+  if (!('speechSynthesis' in window)) { showMsg(t('noSpeech')); return false; }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang; u.rate = rate || 0.85;
+  const v = pickVoice(lang);
+  if (v) u.voice = v; else if (voicesCache.length && lang === 'vi-VN') showMsg(t('noVoice'));
+  window.speechSynthesis.speak(u);
+  return !!v;
+}
+
+/* ----- 本機備援 ----- */
+function axSave() {
+  try {
+    localStorage.setItem(AX_KEY, JSON.stringify({ id: ax.id, nickname: ax.nickname, track: ax.track, progress: ax.progress, dirty: ax.dirty, done: ax.done, works: ax.works, ai: ax.ai, ctx: ax.ctx }));
+    ax.storageError = false;
+  } catch (e) { ax.storageError = true; }
+}
+function axObj(v) { return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
+function axInit() {
+  try {
+    let s = {};
+    try { s = JSON.parse(lsGet(AX_KEY, '{}')) || {}; } catch (e) { s = {}; }
+    ax.id = typeof s.id === 'string' && /^[A-Z0-9_-]{4,40}$/.test(s.id) ? s.id : '';
+    ax.nickname = typeof s.nickname === 'string' ? s.nickname.slice(0, 20) : '';
+    ax.track = s.track === 'senior' ? 'senior' : 'junior';
+    ax.progress = axObj(s.progress); ax.dirty = axObj(s.dirty); ax.done = axObj(s.done);
+    ax.works = axObj(s.works); ax.ai = axObj(s.ai); ax.ctx = axObj(s.ctx);
+    if (!ax.nickname) {
+      try { const o = JSON.parse(lsGet(AX_OLD_KEY, '{}')); if (o && typeof o.nickname === 'string') ax.nickname = o.nickname.slice(0, 20); } catch (e) { /* ignore */ }
+    }
+    if (!ax.id) {
+      let hex = '';
+      if (window.crypto && crypto.getRandomValues) { const b = new Uint8Array(8); crypto.getRandomValues(b); hex = Array.from(b, x => x.toString(16).padStart(2, '0')).join('').toUpperCase(); }
+      else { for (let i = 0; i < 16; i++) hex += Math.floor(Math.random() * 16).toString(16).toUpperCase(); }
+      ax.id = 'L' + hex;
+    }
+    axSave();
+  } catch (err) { ax.error = String(err.message || err); ax.loading = false; }
+  const host = $('#adventureArea');
+  if (host) { host.addEventListener('click', axClick); host.addEventListener('change', axChange); }
+}
+
+function pkey(track, stage) { return track + ':' + stage; }
+function stageProg(track, stage) { return ax.progress[pkey(track, stage)] || { steps_done: 0, stars: 0, completed: false }; }
+function mergeProg(a, b) {
+  return { steps_done: Math.max(Number(a.steps_done) || 0, Number(b.steps_done) || 0), stars: Math.max(Number(a.stars) || 0, Number(b.stars) || 0), completed: !!(a.completed || b.completed) };
+}
+function axStages() { const s = ax.lessons && ax.lessons[ax.track]; return Array.isArray(s) ? s : []; }
+function axStage() { return axStages().find(s => Number(s.stage_no) === ax.stage) || null; }
+function axUnlocked(n) { return n === 1 || stageProg(ax.track, n - 1).completed; }
+function axStepKey(step) { return ax.track + ':' + step.lesson_id; }
+function axIsDone(step) { return !!ax.done[axStepKey(step)]; }
+function axTotalStars(track) {
+  let n = 0;
+  Object.keys(ax.progress).forEach(k => { if (k.indexOf(track + ':') === 0) n += Number(ax.progress[k].stars) || 0; });
+  return n;
+}
+
+async function axLoad() {
+  if (!ax.id) return;
+  ax.loading = true; ax.error = '';
+  renderAdventure();
+  const res = await Promise.allSettled([apiGet({ action: 'getLessons' }), apiGet({ action: 'getProgress', learner_id: ax.id }), apiGet({ action: 'getWorks', learner_id: ax.id })]);
+  if (res[0].status === 'fulfilled') ax.lessons = res[0].value.lessons;
+  else ax.error = X('loadFail', { msg: res[0].reason.message });
+  if (res[1].status === 'fulfilled') {
+    const data = res[1].value;
+    if (!ax.nickname && data.nickname) ax.nickname = String(data.nickname).slice(0, 20);
+    (data.progress || []).forEach(p => {
+      if ((p.track !== 'junior' && p.track !== 'senior') || p.stage_no < 1 || p.stage_no > 6) return;
+      const key = pkey(p.track, p.stage_no), merged = mergeProg(stageProg(p.track, p.stage_no), p);
+      ax.progress[key] = merged;
+      if (merged.steps_done > p.steps_done || merged.stars > p.stars || (merged.completed && !p.completed)) ax.dirty[key] = true;
+    });
+    ax.syncError = '';
+  } else ax.syncError = res[1].reason.message;
+  if (res[2].status === 'fulfilled') {
+    (res[2].value.works || []).forEach(w => {
+      const key = w.track + ':' + w.stage_no + ':' + w.work_type;
+      if (!ax.works[key]) ax.works[key] = { track: w.track, stage: w.stage_no, type: w.work_type, title: w.title, result: w.result || {}, ts: Date.now() };
+    });
+  }
+  ax.loading = false;
+  axSave(); renderAdventure();
+  if (res[1].status === 'fulfilled') axSync();
+}
+
+async function axSync() {
+  if (ax.syncing || !ax.id) return;
+  ax.syncing = true;
+  try {
+    for (const key of Object.keys(ax.dirty)) {
+      const parts = key.split(':'), track = parts[0], stage = Number(parts[1]);
+      const snap = Object.assign({}, stageProg(track, stage)), nick = ax.nickname;
+      const r = await apiPost({ action: 'saveProgress', learner_id: ax.id, nickname: nick, track: track, stage_no: stage, steps_done: snap.steps_done, stars: snap.stars, completed: snap.completed });
+      ax.progress[key] = mergeProg(ax.progress[key] || {}, r);
+      const cur = ax.progress[key];
+      if (cur.steps_done === snap.steps_done && cur.stars === snap.stars && cur.completed === snap.completed && nick === ax.nickname) delete ax.dirty[key];
+      axSave();
+    }
+    ax.syncError = '';
+  } catch (err) { ax.syncError = err.message; }
+  ax.syncing = false;
+  const a = document.activeElement;
+  if (ax.stage === 0 && !(a && a.id === 'axNick')) renderAdventure();
+  if (!ax.syncError && Object.keys(ax.dirty).length) axSync();
+}
+
+function axWork(type, stage, title, result) {
+  const key = ax.track + ':' + stage + ':' + type;
+  const w = { track: ax.track, stage: stage, type: type, title: axMask(title).slice(0, 60), result: result || {}, ts: Date.now() };
+  ax.works[key] = w; axSave();
+  showMsg(X('workSaved'));
+  apiPost({ action: 'saveWork', learner_id: ax.id, nickname: ax.nickname, track: w.track, stage_no: stage, work_type: type, title: w.title, result_json: w.result }).catch(() => { /* 只存本機 */ });
+}
+
+function aiStore() { return ax.ai[ax.track] || (ax.ai[ax.track] = { classes: [], samples: [], tests: [], k: 3 }); }
+function aiAcc() { const a = aiStore().tests; return a.length ? Math.round(100 * a.filter(Boolean).length / a.length) : null; }
+function ctxGet() { return ax.ctx[ax.track] || (ax.ctx[ax.track] = {}); }
+function ctxSet(o) { Object.assign(ctxGet(), o); axSave(); }
+async function axTr(text, to) {
+  const key = to + '|' + text;
+  if (ax.trCache[key]) return ax.trCache[key];
+  const r = await apiGet({ action: 'translate', q: text, from: 'en', to: to });
+  ax.trCache[key] = r.translated || text;
+  return ax.trCache[key];
+}
+function axCleanup() { if (ax.cleanup) { try { ax.cleanup(); } catch (e) { /* ignore */ } ax.cleanup = null; } }
+
+/* ----- Part 2：引擎（地圖、關卡、完成條件、導覽）----- */
+function axRecalc() {
+  const stage = axStage(); if (!stage) return;
+  let n = 0, stars = 0;
+  stage.steps.forEach(s => { const d = ax.done[axStepKey(s)]; if (d) { n++; if (d === 1) stars += Number(s.points) || 0; } });
+  const pk = pkey(ax.track, ax.stage);
+  ax.progress[pk] = mergeProg(stageProg(ax.track, ax.stage), { steps_done: n, stars: stars, completed: false });
+  ax.dirty[pk] = true; axSave(); axSync();
+}
+function axMarkDone(step, skipped) {
+  const key = axStepKey(step);
+  if (ax.done[key]) return false;
+  ax.done[key] = skipped ? 2 : 1;
+  if (!skipped && step.points) showPointsPop(step.points, 'starsEarned');
+  axRecalc(); axUpdateChrome();
+  return true;
+}
+function axOptionalNeed(stage) {
+  let need = 0;
+  stage.steps.forEach(s => { const n = Number((s.payload || {}).need_optional || (s.payload || {}).need) || 0; if (n > need) need = n; });
+  return need;
+}
+function axOptionalLeft(stage) {
+  const opt = stage.steps.filter(s => (s.payload || {}).optional);
+  const done = opt.filter(s => axIsDone(s)).length;
+  return Math.max(0, axOptionalNeed(stage) - done);
+}
+function axCanFinish(stage) {
+  const req = stage.steps.filter(s => !(s.payload || {}).optional && s.step_type !== 'story' && s.step_type !== 'summary');
+  return req.every(s => axIsDone(s)) && axOptionalLeft(stage) === 0;
+}
+function axFinishStage() {
+  const stage = axStage(); if (!stage) return;
+  if (!axCanFinish(stage)) { showMsg(axOptionalLeft(stage) ? X('needMore', { n: axOptionalLeft(stage) }) : X('needStep')); return; }
+  const pk = pkey(ax.track, ax.stage);
+  ax.progress[pk] = mergeProg(stageProg(ax.track, ax.stage), { completed: true });
+  ax.dirty[pk] = true; axSave(); axSync();
+  showMsg(X('stageDone'));
+  ax.stage = 0; ax.step = 0;
+  renderAdventure(); window.scrollTo(0, 0);
+}
+function axNext() {
+  const stage = axStage(); if (!stage) return;
+  const step = stage.steps[ax.step];
+  if (step.step_type === 'story' || step.step_type === 'summary') axMarkDone(step);
+  if (ax.step < stage.steps.length - 1) { ax.step++; renderAdventure(); window.scrollTo(0, 0); }
+  else axFinishStage();
+}
+function axNavHtml(stage, step) {
+  const last = ax.step === stage.steps.length - 1;
+  const free = step.step_type === 'story' || step.step_type === 'summary' || (step.payload || {}).optional || axIsDone(step);
+  let next;
+  if (last) next = btn('axNextBtn', esc(X('finishStage')), CB1, axCanFinish(stage) || free ? '' : 'disabled');
+  else {
+    const optSkip = (step.payload || {}).optional && !axIsDone(step);
+    next = btn('axNextBtn', esc(optSkip ? X('optionalSkip') : X('next')), CB1, free ? '' : 'disabled');
+  }
+  return '<div class="mt-4 flex flex-wrap gap-2 justify-between">' + (ax.step > 0 ? btn('axPrevBtn', esc(X('prev')), CB2) : '<span></span>') + next + '</div>' +
+    (last && !axCanFinish(stage) && axOptionalLeft(stage) ? '<p class="mt-2 text-amber-700 font-bold">' + esc(X('needMore', { n: axOptionalLeft(stage) })) + '</p>' : '');
+}
+function axUpdateChrome() {
+  const stage = axStage(); if (!stage) return;
+  const step = stage.steps[ax.step]; if (!step) return;
+  const nav = $('#axNav'), status = $('#axStatus');
+  if (nav) {
+    nav.innerHTML = axNavHtml(stage, step);
+    const nb = $('#axNextBtn', nav), pb = $('#axPrevBtn', nav);
+    if (nb) nb.addEventListener('click', axNext);
+    if (pb) pb.addEventListener('click', () => { ax.step = Math.max(0, ax.step - 1); renderAdventure(); window.scrollTo(0, 0); });
+  }
+  if (status) status.innerHTML = axIsDone(step) && step.step_type !== 'story' && step.step_type !== 'summary'
+    ? '<p class="mt-4 rounded-xl bg-emerald-100 text-emerald-800 font-bold p-3">✅ ' + esc(X('done')) + '</p>' : '';
+}
+function axClick(e) {
+  const b = e.target.closest('[data-ax]'); if (!b || b.disabled) return;
+  const a = b.getAttribute('data-ax'), v = b.getAttribute('data-value');
+  if (a === 'track') { ax.track = v === 'senior' ? 'senior' : 'junior'; ax.stage = 0; axSave(); renderAdventure(); }
+  else if (a === 'stage') {
+    const n = Number(v); if (!axUnlocked(n)) return;
+    ax.stage = n; ax.step = 0;
+    const st = axStage();
+    if (st && !stageProg(ax.track, n).completed) { const i = st.steps.findIndex(s => !axIsDone(s)); ax.step = i < 0 ? 0 : i; }
+    renderAdventure(); window.scrollTo(0, 0);
+  }
+  else if (a === 'map') { ax.stage = 0; renderAdventure(); }
+  else if (a === 'sync') { axSync(); }
+  else if (a === 'reload') { axLoad(); }
+  else if (a === 'compare') { ax.compare = !ax.compare; renderAdventure(); }
+  else if (a === 'print') { window.print(); }
+}
+function axChange(e) {
+  if (e.target && e.target.id === 'axNick') {
+    ax.nickname = axMask(e.target.value).trim().slice(0, 20);
+    Object.keys(ax.progress).forEach(k => { ax.dirty[k] = true; });
+    axSave(); axSync();
+  }
+}
+function axGoStage(n) { ax.stage = n; ax.step = 0; renderAdventure(); window.scrollTo(0, 0); }
+
+function axMapHtml() {
+  const stages = axStages();
+  if (!stages.length) return '<p class="rounded-2xl bg-amber-100 p-4">' + esc(X('noLessons')) + '</p>';
+  const stars = axTotalStars(ax.track);
+  const sup = (k) => k;
+  const dev = '<details class="mt-4 text-sm"><summary class="cursor-pointer font-bold">' + esc(X('deviceCheck')) + '</summary><ul class="mt-2 space-y-1">' +
+    [['devCam', !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)],
+     ['devMic', !!(window.SpeechRecognition || window.webkitSpeechRecognition)],
+     ['devTts', 'speechSynthesis' in window]].map(r => '<li>' + (r[1] ? '✅' : '⚠️') + ' ' + esc(X(r[0])) + '：' + esc(X(r[1] ? 'ok' : 'no')) + '</li>').join('') +
+    '</ul>' + (window.top !== window.self ? '<p class="mt-2 text-slate-600">' + esc(X('devFrame')) + '</p>' : '') + '</details>';
+  return '<div class="adventure-enter rounded-3xl bg-gradient-to-br from-indigo-100 to-sky-100 p-5 sm:p-8">' +
+    '<h2 class="text-2xl font-extrabold">🐼 ' + esc(X('mapTitle')) + '</h2><p class="mt-2">' + esc(X('mapIntro')) + '</p>' +
+    '<label class="block font-bold mt-4" for="axNick">' + esc(X('nickname')) + '</label>' +
+    '<input id="axNick" maxlength="20" value="' + esc(ax.nickname) + '" class="rounded-xl border-2 border-indigo-200 px-3 py-2 w-full sm:max-w-xs">' +
+    '<p class="mt-2 text-sm text-slate-600">' + esc(X('privacyNote')) + '</p>' +
+    '<div class="flex flex-wrap gap-2 mt-4">' + ['junior', 'senior'].map(tr => '<button type="button" data-ax="track" data-value="' + tr + '" class="' + (ax.track === tr ? CB1 : CB2) + '">' + esc(X(tr)) + '</button>').join('') + '</div>' +
+    '<p class="mt-3 font-extrabold text-amber-700">⭐ ' + stars + ' ' + esc(X('stars')) + '</p>' + dev +
+    '<div class="grid gap-3 mt-4 sm:grid-cols-2">' + stages.map(s => {
+      const n = Number(s.stage_no), pr = stageProg(ax.track, n), un = axUnlocked(n), info = AX_STAGE_INFO[n] || ['🗺️', ['', '']];
+      const label = pr.completed ? X('review') : (pr.steps_done ? X('cont') : X('start'));
+      return '<article class="rounded-2xl bg-white p-4 shadow"><div class="text-3xl">' + info[0] + '</div><h3 class="font-extrabold mt-1">' + esc(n === 6 ? X('grad') : X('stage', { n: n })) + '</h3>' +
+        '<p class="text-slate-600 mt-1">' + esc(P(info[1])) + '</p><p class="text-sm mt-1">' + esc(X('stepCount', { n: Math.min(pr.steps_done, s.steps.length), total: s.steps.length })) + ' · ⭐ ' + (pr.stars || 0) + '</p>' +
+        '<button type="button" data-ax="stage" data-value="' + n + '" ' + (un ? '' : 'disabled ') + 'class="mt-3 ' + CB1 + '">' + esc(un ? label : X('locked')) + '</button></article>';
+    }).join('') + '</div></div>';
+}
+
+function axLessonHtml(stage, step) {
+  const n = Number(stage.stage_no), info = AX_STAGE_INFO[n] || ['', ['', '']];
+  const simple = ['summarize_lab', 'recommend_lab', 'predict_lab'].indexOf(step.step_type) !== -1;
+  const more = ax.track === 'senior' && P(stepPair(step, 'more')) ? '<details class="mt-3 rounded-xl bg-indigo-50 p-3"><summary class="cursor-pointer font-bold">' + esc(X('more')) + '</summary>' + BI(stepPair(step, 'more'), 'mt-2') + '</details>' : '';
+  return '<div class="adventure-enter"><div class="flex flex-wrap gap-2 items-center mb-3">' +
+    '<button type="button" data-ax="map" class="' + CB2 + '">' + esc(X('backMap')) + '</button>' +
+    '<span class="font-bold text-indigo-700">' + esc(P(info[1])) + ' · ' + esc(X('stepCount', { n: ax.step + 1, total: stage.steps.length })) + '</span>' +
+    '<button type="button" data-ax="compare" class="ml-auto text-sm underline text-indigo-700">' + esc(X(ax.compare ? 'compareOff' : 'compareOn')) + '</button></div>' +
+    '<article class="rounded-3xl bg-white p-5 shadow"><div class="flex gap-3 items-start"><div class="text-4xl">' + esc(step.emoji || '🐼') + '</div><div class="flex-1">' +
+    BI(stepPair(step, 'title'), 'text-2xl font-extrabold') + BI(stepPair(step, 'body'), 'mt-2 leading-relaxed text-lg') + '</div></div>' + more +
+    (simple ? '<p class="mt-3 rounded-xl bg-sky-50 p-2 text-sm">' + esc(X('simpleNote')) + '</p>' : '') +
+    '<div id="axAct" class="mt-4"></div><div id="axStatus"></div></article><div id="axNav"></div></div>';
+}
+
+function renderAdventure() {
+  const host = $('#adventureArea'); if (!host) return;
+  axCleanup();
+  let notice = ax.storageError ? '<p class="rounded-xl bg-amber-100 p-3 mb-3">' + esc(X('storageFail')) + '</p>' : '';
+  if (ax.syncError) notice += '<div class="rounded-xl bg-amber-100 p-3 mb-3">' + esc(X('syncFail', { msg: ax.syncError })) + ' <button type="button" data-ax="sync" class="' + CB1 + ' ml-2">' + esc(X('retrySync')) + '</button></div>';
+  else if (Object.keys(ax.dirty).length) notice += '<p class="text-amber-700 mb-3">' + esc(X('syncPending')) + '</p>';
+  if (ax.loading) { host.innerHTML = notice + '<p class="p-8 text-center">' + esc(X('loadingLessons')) + '</p>'; return; }
+  if (ax.error) { host.innerHTML = notice + '<div class="rounded-2xl bg-rose-100 p-4">' + esc(ax.error) + ' <button type="button" data-ax="reload" class="' + CB1 + ' ml-2">' + esc(t('retry')) + '</button></div>'; return; }
+  if (!ax.stage) { host.innerHTML = notice + axMapHtml(); return; }
+  const stage = axStage();
+  if (!stage) { ax.stage = 0; host.innerHTML = notice + axMapHtml(); return; }
+  if (!stage.steps[ax.step]) ax.step = 0;
+  const step = stage.steps[ax.step];
+  host.innerHTML = notice + axLessonHtml(stage, step);
+  axMount(step);
+}
+
+const AX_ACT = {};
+function axMount(step) {
+  const host = $('#axAct'); if (!host) return;
+  const fn = AX_ACT[step.step_type];
+  if (!fn) { host.innerHTML = '<p class="rounded-xl bg-rose-100 p-3">' + esc(X('unsupported', { type: step.step_type })) + '</p>'; axUpdateChrome(); return; }
+  const key = axStepKey(step), S = ax.st[key] || (ax.st[key] = {});
+  try { fn(host, step, axPayload(step), S); }
+  catch (err) {
+    console.error(err);
+    host.innerHTML = '<p class="rounded-xl bg-rose-100 p-3">' + esc(X('actError', { msg: err.message })) + '</p><div class="mt-2">' + btn('axSkipBtn', esc(X('skip')), CB2) + '</div>';
+    const sb = $('#axSkipBtn', host); if (sb) sb.addEventListener('click', () => axMarkDone(step, true));
+  }
+  axUpdateChrome();
+}
+function skipPanel(host, step) {
+  const d = document.createElement('div'); d.className = 'mt-3';
+  d.innerHTML = btn('axSkip2', esc(X('skip')), CB2);
+  host.appendChild(d);
+  d.firstChild.addEventListener('click', () => { axMarkDone(step, true); });
+}
+function workIcon(type) {
+  return { sense_card: '👀', my_ai: '🧠', translate_pair: '🌏', summary: '📝', recommend: '🎁', predict: '🔮', nonsense: '🤥', bug_log: '🎭', fact_report: '🔍', prompt: '💬', learn_card: '🃏', pledge: '📜', demo: '🎤' }[type] || '🖼️';
+}
+function myWorks() {
+  return Object.keys(ax.works).map(k => ax.works[k]).filter(w => w.track === ax.track).sort((a, b) => a.stage - b.stage || a.ts - b.ts);
+}
+function workLine(w) {
+  const r = w.result || {};
+  const num = v => (v === undefined || v === null ? '—' : v);
+  if (w.type === 'sense_card') return X('wl_sense', { n: num(r.items), w: num(r.wrong) });
+  if (w.type === 'my_ai') return X('wl_ai', { n: num(r.samples), a: r.acc === undefined || r.acc === null ? '—' : r.acc + '%' });
+  if (w.type === 'bug_log') return X('wl_bug', { n: num(r.fooled) });
+  if (w.type === 'summary') return X('wl_sum', { a: num(r.mine), b: num(r.overlap) });
+  if (w.type === 'recommend') return X('wl_rec', { n: String(r.rec || '') });
+  if (w.type === 'learn_card') return String(r.word || '');
+  if (w.type === 'pledge') return X('wl_pledge', { n: num(r.count) });
+  if (w.type === 'prompt') return X('wl_prompt', { n: num(r.score) });
+  return '';
+}
+Object.assign(AXS, {
+  wl_sense: ['給 AI 看了 {n} 樣東西，猜錯 {w} 次', 'Cho AI xem {n} đồ vật, đoán sai {w} lần'],
+  wl_ai: ['示範 {n} 張，準確度 {a}', '{n} ví dụ, độ chính xác {a}'], wl_bug: ['騙過 AI {n} 次', 'Đã đánh lừa AI {n} lần'],
+  wl_sum: ['我選 {a} 句，和 AI 重疊 {b} 句', 'Mình chọn {a} câu, trùng AI {b} câu'], wl_rec: ['AI 推薦：{n}', 'AI gợi ý: {n}'],
+  wl_pledge: ['{n} 條守則', '{n} quy tắc'], wl_prompt: ['提問完整度 {n}%', 'Độ đầy đủ câu hỏi {n}%'],
+  worksNone: ['還沒有作品，先去前面的關卡動手做吧！', 'Chưa có sản phẩm, hãy quay lại các màn trước để làm nhé!']
+});
+function worksHtml(list) {
+  if (!list.length) return '<p class="rounded-xl bg-amber-100 p-3">' + esc(X('worksNone')) + '</p>';
+  return '<div class="grid gap-2 sm:grid-cols-2">' + list.map(w => '<div class="rounded-2xl border-2 border-indigo-200 bg-white p-3"><div class="font-extrabold">' + workIcon(w.type) + ' ' + esc(w.title || w.type) + '</div><div class="text-sm text-slate-600 mt-1">' + esc(workLine(w)) + '</div></div>').join('') + '</div>';
+}
+
+/* ----- story / summary / checkpoint / certificate ----- */
+AX_ACT.story = function () { /* 說明已在標題區顯示 */ };
+AX_ACT.summary = function (host) {
+  const list = myWorks().filter(w => w.stage === ax.stage);
+  host.innerHTML = '<p class="font-bold">⭐ ' + (stageProg(ax.track, ax.stage).stars || 0) + ' ' + esc(X('stars')) + '</p>' + (list.length ? '<div class="mt-2">' + worksHtml(list) + '</div>' : '');
+};
+function ctxVars() {
+  const c = ctxGet(), a = aiAcc();
+  return { items: c.items || 0, wrong: c.wrong || 0, acc: a === null ? '—' : a + '%', n: aiStore().samples.length, fooled: c.fooled || 0 };
+}
+AX_ACT.checkpoint = function (host, step, p, S) {
+  const vars = ctxVars();
+  const fill = pair => { let s = P(pair); Object.keys(vars).forEach(k => { s = s.split('{' + k + '}').join(vars[k]); }); return s; };
+  if (!S.order) S.order = shuffled(p.opts.map((o, i) => i));
+  function draw() {
+    host.innerHTML = '<p class="font-extrabold text-lg">' + esc(fill(p.q)) + '</p><div class="grid gap-2 mt-3">' +
+      S.order.map(i => '<button type="button" data-i="' + i + '" class="text-left ' + CB2 + '">' + esc(P(p.opts[i])) + '</button>').join('') + '</div>' +
+      (S.msg ? '<p class="mt-3 rounded-xl p-3 font-bold ' + (S.ok ? 'bg-emerald-100' : 'bg-amber-100') + '">' + esc(S.msg) + '</p>' : '');
+    bind(host, '[data-i]', 'click', e => {
+      const i = Number(e.currentTarget.getAttribute('data-i'));
+      if (i === p.ans) { S.ok = true; S.msg = P(p.why); axMarkDone(step); } else { S.ok = false; S.msg = P(p.hint); }
+      draw();
+    });
+  }
+  draw();
+};
+AX_ACT.certificate = function (host, step) {
+  axMarkDone(step);
+  const works = myWorks();
+  host.innerHTML = '<div id="certificate" class="rounded-3xl border-4 border-indigo-400 bg-gradient-to-br from-amber-50 to-sky-50 p-6 text-center">' +
+    '<div class="text-5xl">🎓</div><h3 class="text-3xl font-extrabold mt-2">' + esc(X('certTitle')) + '</h3>' +
+    '<p class="text-xl mt-4">' + esc(X('certText', { name: ax.nickname || X('defNick') })) + '</p>' +
+    '<p class="mt-2">' + esc(X(ax.track)) + ' · ⭐ ' + axTotalStars(ax.track) + ' ' + esc(X('stars')) + '</p>' +
+    '<div class="mt-4 text-left">' + (works.length ? '<ul class="list-disc pl-6">' + works.map(w => '<li>' + workIcon(w.type) + ' ' + esc(w.title || w.type) + '</li>').join('') + '</ul>' : '') + '</div>' +
+    '<div class="mt-5"><button type="button" data-ax="print" class="' + CB1 + '">' + esc(X('printCert')) + '</button></div></div>';
+};
+Object.assign(AXS, {
+  certTitle: ['AI 實作探險家證書', 'Chứng nhận nhà khám phá AI thực hành'], certText: ['恭喜 {name} 親手完成 AI 探險！', 'Chúc mừng {name} đã tự tay hoàn thành khám phá AI!'],
+  defNick: ['小探險家', 'Nhà khám phá nhỏ'], printCert: ['🖨️ 列印證書', '🖨️ In chứng nhận']
+});
+
+/* ----- Part 3：第 1、2 關活動（聽說看、畫畫訓練、資料實驗）----- */
+Object.assign(AXS, {
+  consentMic: ['🎤 麥克風只用來讓瀏覽器辨識你說的話。我們不會儲存或上傳你的聲音（語音辨識由你的瀏覽器提供）。', '🎤 Micro chỉ dùng để trình duyệt nhận dạng lời bạn nói. Chúng tôi không lưu hay tải lên âm thanh (nhận dạng do trình duyệt cung cấp).'],
+  consentCam: ['📷 相機只在你的裝置上處理。我們不會儲存或上傳你的照片。', '📷 Camera chỉ xử lý trên thiết bị của bạn. Chúng tôi không lưu hay tải ảnh lên.'],
+  noSR: ['這個瀏覽器沒有語音辨識，改用「讓 AI 開口說」來體驗吧！', 'Trình duyệt này không có nhận dạng giọng nói, hãy thử bước «Cho AI nói» nhé!'],
+  micDenied: ['麥克風或語音辨識無法使用（{e}），可以略過這一步。', 'Không dùng được micro/nhận dạng ({e}), bạn có thể bỏ qua bước này.'],
+  tryLang: ['說話語言', 'Ngôn ngữ nói'], trySay: ['試試看說：', 'Thử nói:'], micBtn: ['🎤 按下來說話', '🎤 Bấm để nói'], listening: ['正在聽…請說話', 'Đang nghe… hãy nói'],
+  heard: ['AI 聽到：', 'AI nghe thấy:'], conf: ['信心', 'Độ tin cậy'], right: ['✅ 聽對了', '✅ Nghe đúng'], wrongBtn: ['❌ 有錯', '❌ Có lỗi'],
+  runsNeed: ['再試 {n} 次並標記結果。提示：說慢一點、小聲一點、換語言。', 'Thử thêm {n} lần và đánh dấu kết quả. Gợi ý: nói chậm, nhỏ tiếng, đổi ngôn ngữ.'],
+  ttsText: ['輸入一句話', 'Nhập một câu'], ttsRate: ['語速', 'Tốc độ'], ttsPlay: ['▶️ 讓 AI 唸出來', '▶️ Cho AI đọc'], useSample: ['用範例句', 'Dùng câu mẫu'],
+  ttsNeed: ['中文和越南文都要唸一次，比較看看。', 'Hãy đọc cả tiếng Trung và tiếng Việt để so sánh.'], ttsNoVoice: ['找不到這種語言的聲音，也可以試試別的瀏覽器。', 'Không tìm thấy giọng đọc cho ngôn ngữ này, hãy thử trình duyệt khác.'],
+  camBtn: ['📷 用相機', '📷 Dùng camera'], uploadBtn: ['🖼️ 選照片', '🖼️ Chọn ảnh'], snapBtn: ['📸 拍照給 AI 看', '📸 Chụp cho AI xem'], camOff: ['關閉相機', 'Tắt camera'],
+  modelLoading: ['正在叫醒 AI 的「眼睛」（第一次需要下載，請稍等）…', 'Đang đánh thức «mắt» của AI (lần đầu cần tải, vui lòng chờ)…'],
+  modelFail: ['AI 的「眼睛」載入失敗：{e}。可以略過這一步。', 'Không tải được «mắt» của AI: {e}. Bạn có thể bỏ qua bước này.'],
+  thinking: ['AI 正在想…', 'AI đang suy nghĩ…'], aiGuess: ['AI 猜的前 3 名：', 'Top 3 AI đoán:'], guessRight: ['✅ 猜對', '✅ Đoán đúng'], guessWrong: ['❌ 猜錯', '❌ Đoán sai'],
+  seeCount: ['已給 AI 看 {n} / {m} 樣；猜錯 {w} 次', 'Đã cho AI xem {n} / {m} đồ vật; sai {w} lần'],
+  seeNeedWrong: ['還要找到至少 1 個 AI 猜錯的！試試奇怪的角度、卡通圖、一部分的物品。', 'Cần tìm ít nhất 1 lần AI đoán sai! Thử góc lạ, tranh hoạt hình, một phần đồ vật.'],
+  seeNeedMark: ['請把每一樣都標記「猜對」或「猜錯」。', 'Hãy đánh dấu mỗi đồ vật là «đoán đúng» hay «đoán sai».'],
+  senseTitle: ['我的 AI 感官記錄卡', 'Thẻ ghi giác quan AI của tôi'],
+  drawFirst: ['先在畫板上畫一個圖！', 'Hãy vẽ một hình lên bảng trước!'], needTwoClasses: ['至少要有兩個類別各有示範，AI 才能分辨。', 'Cần ít nhất hai nhóm có ví dụ thì AI mới phân biệt được.'],
+  addSample: ['➕ 加入示範：', '➕ Thêm ví dụ: '], clearPad: ['🧽 清除畫板', '🧽 Xóa bảng'], testAI: ['🎯 考考 AI', '🎯 Thử AI'],
+  padTip: ['用手指或滑鼠畫在方格裡，完整的圖形效果最好。', 'Vẽ bằng ngón tay hoặc chuột trong khung, hình đầy đủ sẽ tốt nhất.'],
+  aiThinks: ['AI 覺得是：', 'AI nghĩ là:'], nearest: ['它覺得最像的示範：', 'Ví dụ nó thấy giống nhất:'], reallyIs: ['我畫的其實是…', 'Thực ra mình vẽ là…'],
+  aiRight: ['🎉 AI 猜對了！', '🎉 AI đoán đúng!'], aiWrong: ['😅 AI 猜錯了。把這張加入示範，它就能學到！', '😅 AI đoán sai. Thêm hình này làm ví dụ thì nó sẽ học được!'],
+  addAsTruth: ['➕ 把這張加入「{c}」示範', '➕ Thêm hình này vào ví dụ «{c}»'],
+  accNow: ['目前準確度', 'Độ chính xác hiện tại'], testsDone: ['已考 {n} 次', 'Đã thử {n} lần'],
+  trainNeed: ['目標：每類至少 {a} 張示範，考 AI 至少 {b} 次。現在：{c}；已考 {d} 次。', 'Mục tiêu: mỗi nhóm ít nhất {a} ví dụ, thử AI ít nhất {b} lần. Hiện tại: {c}; đã thử {d} lần.'],
+  kLabel: ['參考幾個鄰居 (k)：{k}', 'Tham khảo bao nhiêu láng giềng (k): {k}'], addClass: ['➕ 新增類別', '➕ Thêm nhóm'], newClass: ['新類別', 'Nhóm mới'],
+  delSample: ['刪除', 'Xóa'], labNeedData: ['先回上一步，每個類別至少畫 2 張示範，實驗才有資料。', 'Hãy quay lại bước trước, vẽ ít nhất 2 ví dụ mỗi nhóm để thí nghiệm có dữ liệu.'],
+  backStep: ['← 回到畫畫訓練器', '← Về máy huấn luyện'], myGuess: ['我的猜測', 'Dự đoán của mình'], runExp: ['🧪 做實驗', '🧪 Làm thí nghiệm'],
+  myFinding: ['我的發現（用一句話寫下來）', 'Phát hiện của mình (viết một câu)'], saveFinding: ['存下發現', 'Lưu phát hiện'], findingSaved: ['✅ 已記錄', '✅ Đã ghi'],
+  expDone: ['已完成實驗 {n} / {m}', 'Đã xong thí nghiệm {n} / {m}'], chooseGuess: ['先選出你的猜測！', 'Hãy chọn dự đoán trước!'],
+  expAmount: ['用前 n 張示範訓練的準確度', 'Độ chính xác khi chỉ dùng n ví dụ đầu'], expN: ['{n} 張', '{n} ví dụ'],
+  noiseLabel: ['故意標錯的比例：{f}%', 'Tỷ lệ cố ý gắn sai: {f}%'], clean: ['正確示範', 'Ví dụ đúng'], noisy: ['有錯誤示範', 'Có ví dụ sai'],
+  biasSame: ['用同一側的圖考', 'Kiểm tra bằng hình cùng bên'], biasOther: ['用另一側的圖考', 'Kiểm tra bằng hình bên kia'],
+  biasNone: ['你的示範幾乎都畫在同一側——這就是「資料偏差」！請再到另一側畫幾張再實驗。', 'Ví dụ của bạn hầu như ở cùng một bên — đó chính là «thiên lệch dữ liệu»! Hãy vẽ thêm ở bên kia rồi thí nghiệm lại.']
+});
+
+/* ----- 畫板、特徵、最近鄰居 ----- */
+const GRID = 16, CV = 160;
+function padCreate() {
+  const cv = document.createElement('canvas');
+  cv.width = CV; cv.height = CV;
+  cv.className = 'bg-white rounded-2xl border-2 border-indigo-300 w-full max-w-[280px] aspect-square';
+  cv.style.touchAction = 'none';
+  const c = cv.getContext('2d');
+  let drawing = false, dirty = false, last = null;
+  const blank = () => { c.fillStyle = '#fff'; c.fillRect(0, 0, CV, CV); c.strokeStyle = '#111'; c.fillStyle = '#111'; c.lineWidth = 11; c.lineCap = 'round'; c.lineJoin = 'round'; };
+  blank();
+  const pos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * CV / r.width, y: (e.clientY - r.top) * CV / r.height }; };
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } drawing = true; dirty = true; last = pos(e); c.beginPath(); c.arc(last.x, last.y, 5.5, 0, 6.3); c.fill(); });
+  cv.addEventListener('pointermove', e => { if (!drawing) return; e.preventDefault(); const p = pos(e); c.beginPath(); c.moveTo(last.x, last.y); c.lineTo(p.x, p.y); c.stroke(); last = p; });
+  const stop = () => { drawing = false; };
+  cv.addEventListener('pointerup', stop); cv.addEventListener('pointercancel', stop); cv.addEventListener('pointerleave', stop);
+  return {
+    cv: cv, empty: () => !dirty,
+    clear: () => { blank(); dirty = false; },
+    grid: () => padGrid(c)
+  };
+}
+function padGrid(c) {
+  const d = c.getImageData(0, 0, CV, CV).data, cell = CV / GRID, g = new Array(GRID * GRID).fill(0);
+  for (let y = 0; y < CV; y++) for (let x = 0; x < CV; x++) g[((y / cell) | 0) * GRID + ((x / cell) | 0)] += (255 - d[(y * CV + x) * 4]) / 255;
+  const m = cell * cell, out = new Array(GRID * GRID).fill(0);
+  for (let r = 0; r < GRID; r++) for (let q = 0; q < GRID; q++) {
+    let s = 0, n = 0;
+    for (let dr = -1; dr <= 1; dr++) for (let dq = -1; dq <= 1; dq++) { const rr = r + dr, qq = q + dq; if (rr >= 0 && rr < GRID && qq >= 0 && qq < GRID) { s += g[rr * GRID + qq] / m; n++; } }
+    out[r * GRID + q] = s / n;
+  }
+  return out.map(v => Math.min(9, Math.round(v * 14))).join('');
+}
+const _vc = new Map();
+function vecOf(g) { let v = _vc.get(g); if (!v) { v = g.split('').map(ch => (+ch) / 9); _vc.set(g, v); } return v; }
+function vdist(a, b) { let s = 0; for (let i = 0; i < a.length; i++) { const d = a[i] - b[i]; s += d * d; } return Math.sqrt(s); }
+function knnPredict(samples, vec, k, nc) {
+  const ds = samples.map(s => ({ s: s, c: s.c, d: vdist(vecOf(s.g), vec) })).sort((a, b) => a.d - b.d);
+  const top = ds.slice(0, Math.max(1, Math.min(k, ds.length)));
+  const votes = new Array(nc).fill(0); let tot = 0;
+  top.forEach(x => { const w = 1 / (x.d + 0.5); votes[x.c] += w; tot += w; });
+  const share = votes.map(v => tot ? v / tot : 0);
+  let g = 0; share.forEach((v, i) => { if (v > share[g]) g = i; });
+  return { guess: g, share: share, conf: share[g], top: top };
+}
+function evalSet(train, test, k, nc) {
+  if (!train.length || !test.length) return null;
+  let ok = 0;
+  test.forEach(s => { if (knnPredict(train, vecOf(s.g), k, nc).guess === s.c) ok++; });
+  return ok / test.length;
+}
+function evalLOO(samples, k, nc, flipPct) {
+  if (samples.length < 2) return null;
+  let ok = 0;
+  samples.forEach((s, i) => {
+    const train = samples.filter((x, j) => j !== i).map((x, j) => {
+      const idx = j < i ? j : j + 1;
+      const flip = flipPct > 0 && ((idx * 37 + 11) % 100) < flipPct;
+      return flip ? { c: (x.c + 1) % nc, g: x.g } : x;
+    });
+    if (knnPredict(train, vecOf(s.g), k, nc).guess === s.c) ok++;
+  });
+  return ok / samples.length;
+}
+function inkCenterX(g) {
+  let sx = 0, sm = 0;
+  for (let i = 0; i < g.length; i++) { const v = +g[i]; sx += v * (i % GRID); sm += v; }
+  return sm ? sx / sm : GRID / 2;
+}
+function drawThumb(cv) {
+  const g = cv.getAttribute('data-g') || '', c = cv.getContext('2d'), s = cv.width / GRID;
+  c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height);
+  for (let i = 0; i < g.length; i++) { const v = +g[i]; if (v) { c.fillStyle = 'rgba(17,17,17,' + (v / 9).toFixed(2) + ')'; c.fillRect((i % GRID) * s, ((i / GRID) | 0) * s, s, s); } }
+}
+function thumb(g, extra) { return '<canvas width="48" height="48" data-g="' + g + '" class="rounded border border-slate-300 bg-white ' + (extra || '') + '"></canvas>'; }
+function paintThumbs(root) { root.querySelectorAll('canvas[data-g]').forEach(drawThumb); }
+function barsHtml(rows) {
+  return '<div class="space-y-1">' + rows.map(r => '<div class="flex items-center gap-2"><span class="w-28 shrink-0 text-sm font-bold truncate">' + esc(r.label) + '</span>' +
+    '<div class="flex-1 h-5 rounded-full bg-slate-100 overflow-hidden"><div class="h-5 rounded-full ' + (r.cls || 'bg-indigo-500') + '" style="width:' + Math.round(clamp(r.v, 0, 1) * 100) + '%"></div></div>' +
+    '<span class="w-12 text-right text-sm font-bold">' + Math.round(r.v * 100) + '%</span></div>').join('') + '</div>';
+}
+function clsLabel(c) { return (c.e ? c.e + ' ' : '') + P(c.n); }
+function padAttach(S, key, holder) { if (!S[key]) S[key] = padCreate(); holder.appendChild(S[key].cv); return S[key]; }
+function accChart(tests) {
+  if (!tests.length) return '';
+  let ok = 0; const pts = tests.map((v, i) => { ok += v ? 1 : 0; return [i, ok / (i + 1)]; });
+  const w = 240, h = 70, xs = i => tests.length === 1 ? w / 2 : 8 + i * (w - 16) / (tests.length - 1), ys = v => h - 8 - v * (h - 16);
+  return '<svg viewBox="0 0 ' + w + ' ' + h + '" class="w-full max-w-[260px] rounded-xl bg-white border border-slate-200"><polyline fill="none" stroke="#6366f1" stroke-width="3" points="' + pts.map(p => xs(p[0]).toFixed(1) + ',' + ys(p[1]).toFixed(1)).join(' ') + '"/>' +
+    pts.map(p => '<circle cx="' + xs(p[0]).toFixed(1) + '" cy="' + ys(p[1]).toFixed(1) + '" r="3.5" fill="#4f46e5"/>').join('') + '</svg>';
+}
+
+/* ----- speak_ai ----- */
+AX_ACT.speak_ai = function (host, step, p, S) {
+  if (p.mode === 'listen') return actListen(host, step, p, S);
+  const samples = p.samples || [['', '']];
+  S.lang = S.lang || mainLang(); S.rate = S.rate || 0.85; S.plays = S.plays || [];
+  if (S.text === undefined) S.text = P(samples[0], isVi() === false ? false : false);
+  function draw() {
+    const langs = new Set(S.plays);
+    host.innerHTML = '<label class="font-bold" for="ttsIn">' + esc(X('ttsText')) + '</label>' +
+      '<textarea id="ttsIn" maxlength="120" rows="2" class="mt-1 w-full rounded-xl border-2 border-indigo-200 p-2">' + esc(S.text) + '</textarea>' +
+      '<div class="flex flex-wrap gap-2 mt-2 items-center"><button type="button" data-l="zh-TW" class="' + (S.lang === 'zh-TW' ? CB1 : CB2) + '">中文</button><button type="button" data-l="vi-VN" class="' + (S.lang === 'vi-VN' ? CB1 : CB2) + '">Tiếng Việt</button>' +
+      btn('ttsSample', esc(X('useSample')), CB2) + '</div>' +
+      '<label class="block mt-3 font-bold">' + esc(X('ttsRate')) + ' ' + S.rate.toFixed(2) + '</label><input id="ttsRate" type="range" min="0.5" max="1.2" step="0.05" value="' + S.rate + '" class="w-full max-w-xs">' +
+      '<div class="mt-3">' + btn('ttsPlay', esc(X('ttsPlay'))) + '</div>' +
+      (S.noVoice ? '<p class="mt-2 text-amber-700">' + esc(X('ttsNoVoice')) + '</p>' : '') +
+      (langs.size < 2 ? '<p class="mt-2 text-sm text-slate-600">' + esc(X('ttsNeed')) + '</p>' : '');
+    bind(host, '[data-l]', 'click', e => { S.text = $('#ttsIn', host).value; S.lang = e.currentTarget.getAttribute('data-l'); draw(); });
+    $('#ttsSample', host).addEventListener('click', () => { S.text = (samples[0] || ['', ''])[S.lang === 'vi-VN' ? 1 : 0]; draw(); });
+    $('#ttsRate', host).addEventListener('input', e => { S.rate = Number(e.target.value); });
+    $('#ttsRate', host).addEventListener('change', () => { S.text = $('#ttsIn', host).value; draw(); });
+    $('#ttsPlay', host).addEventListener('click', () => {
+      S.text = $('#ttsIn', host).value.trim(); if (!S.text) return;
+      S.noVoice = !axSpeak(S.text, S.lang, S.rate); S.plays.push(S.lang);
+      if (new Set(S.plays).size >= 2 && S.plays.length >= (p.min_runs || 2)) axMarkDone(step);
+      draw();
+    });
+  }
+  draw();
+};
+function actListen(host, step, p, S) {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  S.runs = S.runs || []; S.lang = S.lang || 'zh-TW';
+  const need = p.min_runs || 1;
+  function draw() {
+    if (!SR) { host.innerHTML = '<p class="rounded-xl bg-amber-100 p-3">' + esc(X('noSR')) + '</p>'; skipPanel(host, step); return; }
+    if (!S.consent) {
+      host.innerHTML = '<p class="rounded-xl bg-sky-50 p-3">' + esc(X('consentMic')) + '</p><div class="mt-3">' + btn('micOk', esc(X('gotIt'))) + '</div>';
+      $('#micOk', host).addEventListener('click', () => { S.consent = true; draw(); }); return;
+    }
+    const marked = S.runs.filter(r => r.ok !== null).length;
+    const sample = ((p.samples || [])[0] || ['', ''])[S.lang === 'vi-VN' ? 1 : 0];
+    host.innerHTML = '<div class="flex flex-wrap gap-2 items-center"><span class="font-bold">' + esc(X('tryLang')) + '</span>' +
+      '<button type="button" data-l="zh-TW" class="' + (S.lang === 'zh-TW' ? CB1 : CB2) + '">中文</button><button type="button" data-l="vi-VN" class="' + (S.lang === 'vi-VN' ? CB1 : CB2) + '">Tiếng Việt</button></div>' +
+      '<p class="mt-3">' + esc(X('trySay')) + ' <b>' + esc(sample) + '</b> ' + spk(sample, S.lang) + '</p>' +
+      '<div class="mt-3">' + btn('micGo', esc(S.listening ? X('listening') : X('micBtn')), CB1, S.listening ? 'disabled' : '') + '</div>' +
+      (S.err ? '<p class="mt-2 rounded-xl bg-amber-100 p-2">' + esc(X('micDenied', { e: S.err })) + '</p>' : '') +
+      '<ul class="mt-3 space-y-2">' + S.runs.map((r, i) => '<li class="rounded-xl border-2 border-indigo-200 bg-white p-3"><div>' + esc(X('heard')) + ' <b>' + esc(r.text) + '</b> <span class="text-sm text-slate-500">(' + esc(X('conf')) + ' ' + Math.round((r.conf || 0) * 100) + '%)</span></div>' +
+        '<div class="mt-2 flex gap-2"><button type="button" data-r="' + i + '" data-ok="1" class="' + (r.ok === true ? CB1 : CB2) + '">' + esc(X('right')) + '</button><button type="button" data-r="' + i + '" data-ok="0" class="' + (r.ok === false ? CB1 : CB2) + '">' + esc(X('wrongBtn')) + '</button></div></li>').join('') + '</ul>' +
+      (marked < need ? '<p class="mt-2 text-sm text-slate-600">' + esc(X('runsNeed', { n: need - marked })) + '</p>' : '');
+    bind(host, '[data-l]', 'click', e => { S.lang = e.currentTarget.getAttribute('data-l'); draw(); });
+    bind(host, '[data-r]', 'click', e => { S.runs[Number(e.currentTarget.getAttribute('data-r'))].ok = e.currentTarget.getAttribute('data-ok') === '1'; check(); draw(); });
+    const go = $('#micGo', host);
+    if (go) go.addEventListener('click', listen);
+    skipPanel(host, step);
+  }
+  function check() {
+    const marked = S.runs.filter(r => r.ok !== null);
+    if (marked.length >= need) { ctxSet({ listenRuns: S.runs.length, listenRight: S.runs.filter(r => r.ok).length }); axMarkDone(step); }
+  }
+  function listen() {
+    S.err = '';
+    try {
+      const r = new SR(); r.lang = S.lang; r.interimResults = false; r.maxAlternatives = 1;
+      r.onresult = e => { const a = e.results[0][0]; S.runs.push({ text: a.transcript, lang: S.lang, conf: a.confidence, ok: null }); };
+      r.onerror = e => { S.err = e.error; S.listening = false; draw(); };
+      r.onend = () => { S.listening = false; draw(); };
+      S.listening = true; draw(); r.start();
+    } catch (err) { S.err = err.message; S.listening = false; draw(); }
+  }
+  draw();
+}
+
+/* ----- see_ai ----- */
+const _scripts = {};
+function loadScript(src) {
+  if (!_scripts[src]) _scripts[src] = new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => { delete _scripts[src]; rej(new Error('script')); }; document.head.appendChild(s); });
+  return _scripts[src];
+}
+let _mn = null;
+function loadMobilenet() {
+  if (!_mn) _mn = loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js')
+    .then(() => loadScript('https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js'))
+    .then(() => window.mobilenet.load({ version: 1, alpha: 0.25 })).catch(e => { _mn = null; throw e; });
+  return _mn;
+}
+AX_ACT.see_ai = function (host, step, p, S) {
+  S.items = S.items || [];
+  const minItems = p.min_items || 5, needWrong = p.need_wrong || 1;
+  const hasCam = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  function stopCam() { if (S.stream) { S.stream.getTracks().forEach(t2 => t2.stop()); S.stream = null; } if (S.video && S.video.parentNode) S.video.parentNode.removeChild(S.video); S.video = null; }
+  ax.cleanup = stopCam;
+  function wrongCount() { return S.items.filter(i => i.ok === false).length; }
+  function check() {
+    const marked = S.items.every(i => i.ok !== null);
+    if (S.items.length >= minItems && marked && wrongCount() >= needWrong) {
+      ctxSet({ items: S.items.length, wrong: wrongCount() });
+      axWork('sense_card', 1, X('senseTitle'), { items: S.items.length, wrong: wrongCount(), guesses: S.items.map(i => ({ g: i.preds[0].en, p: Math.round(i.preds[0].p * 100), ok: i.ok })), listen: { runs: ctxGet().listenRuns || 0, right: ctxGet().listenRight || 0 } });
+      axMarkDone(step);
+    }
+  }
+  async function classify(src) {
+    S.busy = true; S.err = ''; draw();
+    try {
+      const model = await loadMobilenet();
+      const raw = await model.classify(src, 3);
+      const preds = [];
+      for (const r of raw) {
+        const en = String(r.className).split(',')[0].trim();
+        let zh = en, vi = en;
+        try { const rr = await Promise.all([axTr(en, 'zh-TW'), axTr(en, 'vi')]); zh = rr[0]; vi = rr[1]; } catch (e) { /* 保留英文 */ }
+        preds.push({ en: en, zh: zh, vi: vi, p: r.probability });
+      }
+      const tc = document.createElement('canvas'); tc.width = 72; tc.height = 72; tc.getContext('2d').drawImage(src, 0, 0, 72, 72);
+      S.items.push({ preds: preds, ok: null, img: tc.toDataURL('image/jpeg', 0.5) });
+    } catch (err) { S.err = err.message || String(err); S.failed = true; }
+    S.busy = false; draw();
+  }
+  function fromFile(file) {
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(img.src); classify(img); };
+    img.onerror = () => { S.err = 'image'; draw(); };
+    img.src = URL.createObjectURL(file);
+  }
+  async function startCam() {
+    try {
+      S.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+      S.video = document.createElement('video'); S.video.autoplay = true; S.video.playsInline = true; S.video.muted = true;
+      S.video.className = 'rounded-2xl w-full max-w-[320px] bg-black'; S.video.srcObject = S.stream;
+      draw();
+    } catch (err) { S.err = err.name || 'camera'; draw(); }
+  }
+  function snap() {
+    const v = S.video; if (!v || !v.videoWidth) return;
+    const c = document.createElement('canvas'); c.width = 224; c.height = 224; c.getContext('2d').drawImage(v, 0, 0, 224, 224);
+    classify(c);
+  }
+  function draw() {
+    if (!S.consent) {
+      host.innerHTML = '<p class="rounded-xl bg-sky-50 p-3">' + esc(X('consentCam')) + '</p><div class="mt-3">' + btn('camOk', esc(X('gotIt'))) + '</div>';
+      $('#camOk', host).addEventListener('click', () => { S.consent = true; draw(); }); return;
+    }
+    host.innerHTML = '<div class="flex flex-wrap gap-2">' + (hasCam ? (S.stream ? btn('camSnap', esc(X('snapBtn')), CB1, S.busy ? 'disabled' : '') + btn('camOff', esc(X('camOff')), CB2) : btn('camOn', esc(X('camBtn')), CB2)) : '') +
+      '<label class="' + CB2 + ' cursor-pointer">' + esc(X('uploadBtn')) + '<input id="fileIn" type="file" accept="image/*" class="hidden"></label></div>' +
+      '<div id="vidHold" class="mt-3"></div>' +
+      (S.busy ? '<p class="mt-3 font-bold text-indigo-700">' + esc(X(_mn && S.items.length ? 'thinking' : 'modelLoading')) + '</p>' : '') +
+      (S.err ? '<p class="mt-3 rounded-xl bg-amber-100 p-3">' + esc(S.failed ? X('modelFail', { e: S.err }) : X('micDenied', { e: S.err })) + '</p>' : '') +
+      '<div class="mt-3 space-y-3">' + S.items.map((it, i) => '<div class="rounded-2xl border-2 border-indigo-200 bg-white p-3 flex gap-3"><img src="' + it.img + '" alt="" class="w-16 h-16 rounded-lg object-cover"><div class="flex-1"><div class="text-sm font-bold">' + esc(X('aiGuess')) + '</div>' +
+        it.preds.map(pr => '<div class="text-sm">' + esc(P([pr.zh, pr.vi])) + ' <span class="text-slate-500">/ ' + esc(P([pr.zh, pr.vi], true)) + '</span> · ' + Math.round(pr.p * 100) + '%</div>').join('') +
+        '<div class="mt-2 flex gap-2"><button type="button" data-m="' + i + '" data-ok="1" class="' + (it.ok === true ? CB1 : CB2) + '">' + esc(X('guessRight')) + '</button><button type="button" data-m="' + i + '" data-ok="0" class="' + (it.ok === false ? CB1 : CB2) + '">' + esc(X('guessWrong')) + '</button></div></div></div>').join('') + '</div>' +
+      '<p class="mt-3 font-bold">' + esc(X('seeCount', { n: S.items.length, m: minItems, w: wrongCount() })) + '</p>' +
+      (S.items.length >= minItems && S.items.some(i => i.ok === null) ? '<p class="text-sm text-slate-600">' + esc(X('seeNeedMark')) + '</p>' : '') +
+      (S.items.length >= minItems && wrongCount() < needWrong && S.items.every(i => i.ok !== null) ? '<p class="text-sm text-amber-700">' + esc(X('seeNeedWrong')) + '</p>' : '');
+    if (S.video) { $('#vidHold', host).appendChild(S.video); S.video.play && S.video.play().catch(() => { /* ignore */ }); }
+    const on = $('#camOn', host), off = $('#camOff', host), sn = $('#camSnap', host), fi = $('#fileIn', host);
+    if (on) on.addEventListener('click', startCam);
+    if (off) off.addEventListener('click', () => { stopCam(); draw(); });
+    if (sn) sn.addEventListener('click', snap);
+    if (fi) fi.addEventListener('change', e => { if (e.target.files && e.target.files[0]) fromFile(e.target.files[0]); e.target.value = ''; });
+    bind(host, '[data-m]', 'click', e => { S.items[Number(e.currentTarget.getAttribute('data-m'))].ok = e.currentTarget.getAttribute('data-ok') === '1'; check(); draw(); });
+    if (S.failed || S.err) skipPanel(host, step);
+  }
+  draw();
+};
+
+</script>
+<script>
+/* =====================================================================
+ * AdventureActs1.html（由 index.html 以 include 載入；內容是純 JavaScript，不要加 script 標籤）
+ * Part 4：共用小工具、第 2 關（畫畫訓練器、資料實驗室）
+ * ===================================================================== */
+const CB3 = 'rounded-2xl bg-emerald-600 text-white font-bold px-4 py-2 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed';
+
+Object.assign(AXS, {
+  myAiTitle: ['我訓練的 AI', 'AI do mình huấn luyện'],
+  kLbl: ['參考幾個鄰居 (k)：{k}', 'Tham khảo bao nhiêu láng giềng (k): {k}'],
+  className: ['類別名稱', 'Tên nhóm'],
+  yourTruth: ['我畫的其實是…', 'Thực ra mình vẽ là…'], fixIt: ['➕ 把這張加進「{c}」的示範', '➕ Thêm hình này vào ví dụ «{c}»'],
+  accLbl: ['目前準確度：{a}', 'Độ chính xác hiện tại: {a}'], accLine: ['準確度變化（每次考 AI 後）', 'Độ chính xác thay đổi (sau mỗi lần thử)'],
+  guessMore: ['會更準', 'Sẽ chính xác hơn'], guessSame: ['差不多', 'Gần như nhau'], guessLess: ['會更不準', 'Sẽ kém chính xác hơn'],
+  exAmountRes: ['每類 {a} 張時準確度 {x}，用全部示範時 {y}。', 'Với {a} ví dụ mỗi nhóm độ chính xác {x}, dùng tất cả thì {y}.'],
+  exNoiseRes: ['示範都正確時準確度 {x}；故意標錯 {f}% 後變成 {y}。', 'Khi ví dụ đều đúng độ chính xác {x}; cố ý gắn sai {f}% còn {y}.'],
+  exBiasRes: ['只用畫在左邊的示範：考左邊的圖準確度 {x}，考右邊的圖 {y}。', 'Chỉ dùng ví dụ vẽ bên trái: thử hình bên trái {x}, hình bên phải {y}.'],
+  needLonger: ['再多寫一點點～', 'Viết thêm một chút nhé~'],
+  busy: ['處理中…', 'Đang xử lý…'], failNet: ['發生錯誤：{e}', 'Có lỗi: {e}'], searching: ['搜尋中…', 'Đang tìm…'],
+  trySay: ['例如：', 'Ví dụ: ']
+});
+
+/* ----- 共用小工具 ----- */
+function ta(id, val, rows, max) {
+  return '<textarea id="' + id + '" rows="' + (rows || 2) + '" maxlength="' + (max || 160) + '" class="w-full rounded-xl border-2 border-indigo-200 p-2">' + esc(val || '') + '</textarea>';
+}
+function inp(id, val, max, cls) {
+  return '<input id="' + id + '" maxlength="' + (max || 40) + '" value="' + esc(val || '') + '" class="rounded-xl border-2 border-indigo-200 px-3 py-2 ' + (cls || 'w-full') + '">';
+}
+function on(host, id, evt, fn) { const el = host.querySelector('#' + id); if (el) el.addEventListener(evt, fn); return el; }
+function piiBox(v) { return hasPII(v) ? '<p class="text-rose-700 font-bold text-sm">' + esc(X('piiWarn')) + '</p>' : ''; }
+function okText(v, n) { v = String(v || '').trim(); return v.length >= n && !hasPII(v); }
+function cutText(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n) + '…' : s; }
+function isZhText(s) { return /[㐀-鿿]/.test(String(s || '')); }
+function sentsOf(text) { return (String(text || '').match(/[^。！？!?.\n]+[。！？!?.]*/g) || []).map(s => s.trim()).filter(Boolean); }
+function toksOf(text, lang) {
+  text = String(text || '').toLowerCase();
+  if (lang === 'zh') return text.match(/[㐀-鿿]/g) || [];
+  return text.match(/[a-z0-9à-ỹ]+/g) || [];
+}
+function axPrev() { ax.step = Math.max(0, ax.step - 1); renderAdventure(); window.scrollTo(0, 0); }
+function classNames(st) { return st.classes.map(c => P(c.n)); }
+function samplesPer(st) { return st.classes.map((c, i) => st.samples.filter(s => s.c === i).length); }
+function aiReady(st, n) { return st.classes.length >= 2 && samplesPer(st).every(x => x >= n); }
+function saveAiWork() {
+  const st = aiStore(), c = ctxGet();
+  axWork('my_ai', 2, X('myAiTitle'), { classes: classNames(st), samples: st.samples.length, per: samplesPer(st), acc: aiAcc(), tests: st.tests.length, k: st.k, findings: (c.findings || []).map(f => f.text) });
+}
+function predictHtml(st, test) {
+  const r = test.pred, names = st.classes.map(clsLabel);
+  return '<div class="mt-3 rounded-2xl bg-indigo-50 p-3"><div class="font-extrabold">' + esc(X('aiThinks')) + ' ' + esc(names[r.guess]) + ' · ' + Math.round(r.conf * 100) + '%</div>' +
+    barsHtml(st.classes.map((c, i) => ({ label: names[i], v: r.share[i], cls: i === r.guess ? 'bg-emerald-500' : 'bg-indigo-300' }))) +
+    '<div class="mt-2 text-sm font-bold">' + esc(X('nearest')) + '</div><div class="flex flex-wrap gap-2 mt-1">' +
+    r.top.map(x => '<div class="text-center">' + thumb(x.s.g) + '<div class="text-xs">' + esc(clsLabel(st.classes[x.c])) + '</div></div>').join('') + '</div></div>';
+}
+
+/* =====================================================================
+ * 第 2 關：畫畫訓練器
+ * ===================================================================== */
+AX_ACT.train_draw = function (host, step, p, S) {
+  const st = aiStore(), custom = !!p.custom, minPer = p.min_per_class || 3, minTests = p.min_tests || 3;
+  if (!st.classes.length) st.classes = (p.classes || []).map(c => ({ n: c.t, e: c.e || '' }));
+  if (!p.k_adjust) st.k = 3;
+  if (!st.k) st.k = 3;
+  function check() {
+    if (aiReady(st, minPer) && st.tests.length >= minTests) {
+      const first = !axIsDone(step);
+      ctxSet({ acc: aiAcc() });
+      if (first) saveAiWork();
+      axMarkDone(step);
+    }
+  }
+  function draw() {
+    const cnt = samplesPer(st), acc = aiAcc(), t = S.test;
+    host.innerHTML = '<p class="text-sm text-slate-600">' + esc(X('padTip')) + '</p>' +
+      (custom ? '<div class="mt-2 flex flex-wrap gap-2 items-end">' + st.classes.map((c, i) => '<label class="text-sm font-bold">' + esc(X('className')) + ' ' + (i + 1) + '<br><input data-cn="' + i + '" maxlength="12" value="' + esc(P(c.n)) + '" class="rounded-xl border-2 border-indigo-200 px-2 py-1 w-32 font-normal"></label>').join('') +
+        (st.classes.length < 3 ? btn('addCls', esc(X('addClass')), CB2) : '') + '</div>' : '') +
+      '<div class="mt-3 flex flex-wrap gap-4"><div><div id="padHold"></div><div class="mt-2">' + btn('padClear', esc(X('clearPad')), CB2) + '</div></div>' +
+      '<div class="flex-1 min-w-[220px]"><div class="font-bold">' + esc(X('addSample')) + '</div><div class="mt-1 grid gap-2">' +
+      st.classes.map((c, i) => '<button type="button" data-add="' + i + '" class="' + CB1 + '">' + esc(clsLabel(c)) + ' (' + cnt[i] + ')</button>').join('') + '</div>' +
+      '<div class="mt-3">' + btn('padTest', esc(X('testAI')), CB3) + '</div>' +
+      (p.k_adjust ? '<label class="block mt-3 text-sm font-bold">' + esc(X('kLbl', { k: st.k })) + '<input id="kRange" type="range" min="1" max="7" step="2" value="' + st.k + '" class="w-full max-w-[220px] block"></label>' : '') +
+      '</div></div>' +
+      (t ? predictHtml(st, t) + (!t.marked ? '<div class="mt-2 font-bold">' + esc(X('yourTruth')) + '</div><div class="flex flex-wrap gap-2 mt-1">' + st.classes.map((c, i) => '<button type="button" data-truth="' + i + '" class="' + CB2 + '">' + esc(clsLabel(c)) + '</button>').join('') + '</div>'
+        : '<p class="mt-2 rounded-xl p-2 font-bold ' + (t.truth === t.pred.guess ? 'bg-emerald-100' : 'bg-amber-100') + '">' + esc(X(t.truth === t.pred.guess ? 'aiRight' : 'aiWrong')) + '</p>' +
+          (t.truth !== t.pred.guess && !t.fixed ? '<div class="mt-2">' + btn('fixBtn', esc(X('fixIt', { c: clsLabel(st.classes[t.truth]) })), CB2) + '</div>' : '')) : '') +
+      '<div class="mt-4 text-sm font-bold">' + esc(X('trainNeed', { a: minPer, b: minTests, c: cnt.join(' / '), d: st.tests.length })) + '</div>' +
+      (acc !== null ? '<div class="mt-2 font-extrabold">' + esc(X('accLbl', { a: acc + '%' })) + '</div><div class="text-sm text-slate-600">' + esc(X('accLine')) + '</div>' + accChart(st.tests) : '') +
+      '<div class="mt-3 flex flex-wrap gap-2">' + st.samples.map((s, i) => '<button type="button" data-del="' + i + '" title="' + esc(X('delSample')) + '" class="relative">' + thumb(s.g) + '<span class="absolute -top-1 -left-1 text-xs bg-white rounded-full px-1 border">' + esc(st.classes[s.c] ? (st.classes[s.c].e || (s.c + 1)) : '') + '</span></button>').join('') + '</div>';
+    const pad = padAttach(S, 'pad', $('#padHold', host));
+    paintThumbs(host);
+    on(host, 'padClear', 'click', () => pad.clear());
+    on(host, 'addCls', 'click', () => { const nm = X('newClass') + (st.classes.length + 1); st.classes.push({ n: [nm, nm], e: '' }); axSave(); draw(); });
+    on(host, 'kRange', 'change', e => { st.k = Number(e.target.value) || 3; axSave(); draw(); });
+    bind(host, '[data-cn]', 'change', e => { const i = Number(e.target.getAttribute('data-cn')), v = axMask(e.target.value).trim().slice(0, 12) || X('newClass'); st.classes[i].n = [v, v]; axSave(); draw(); });
+    bind(host, '[data-add]', 'click', e => {
+      if (pad.empty()) { showMsg(X('drawFirst')); return; }
+      st.samples.push({ c: Number(e.currentTarget.getAttribute('data-add')), g: pad.grid() });
+      if (st.samples.length > 60) st.samples.shift();
+      pad.clear(); S.test = null; axSave(); check(); draw();
+    });
+    bind(host, '[data-del]', 'click', e => { st.samples.splice(Number(e.currentTarget.getAttribute('data-del')), 1); S.test = null; axSave(); draw(); });
+    on(host, 'padTest', 'click', () => {
+      if (pad.empty()) { showMsg(X('drawFirst')); return; }
+      const per = samplesPer(st);
+      if (per.filter(n => n > 0).length < 2) { showMsg(X('needTwoClasses')); return; }
+      const g = pad.grid();
+      S.test = { g: g, pred: knnPredict(st.samples, vecOf(g), st.k, st.classes.length), marked: false };
+      draw();
+    });
+    bind(host, '[data-truth]', 'click', e => {
+      const truth = Number(e.currentTarget.getAttribute('data-truth'));
+      S.test.truth = truth; S.test.marked = true; st.tests.push(truth === S.test.pred.guess);
+      if (st.tests.length > 40) st.tests.shift();
+      axSave(); check(); draw();
+    });
+    on(host, 'fixBtn', 'click', () => { st.samples.push({ c: S.test.truth, g: S.test.g }); S.test.fixed = true; axSave(); check(); draw(); });
+  }
+  draw();
+};
+
+/* =====================================================================
+ * 第 2 關：資料實驗室
+ * ===================================================================== */
+function runAmount(st) {
+  const nc = st.classes.length, m = Math.min.apply(null, samplesPer(st)), rows = [];
+  for (let n = 1; n <= m; n++) {
+    let acc;
+    if (n < m) {
+      const cnt = new Array(nc).fill(0), train = [], test = [];
+      st.samples.forEach(s => { if (cnt[s.c] < n) { cnt[s.c]++; train.push(s); } else test.push(s); });
+      acc = evalSet(train, test, st.k, nc);
+    } else acc = evalLOO(st.samples, st.k, nc, 0);
+    rows.push({ label: X('expN', { n: n }), v: acc === null ? 0 : acc });
+  }
+  return rows;
+}
+AX_ACT.train_lab = function (host, step, p, S) {
+  const st = aiStore();
+  S.exp = S.exp || {}; S.noise = S.noise || 30;
+  const exps = p.experiments || [];
+  const enough = st.classes.length >= 2 && samplesPer(st).every(n => n >= 2);
+  function findings() { return ctxGet().findings || []; }
+  if (!enough) {
+    host.innerHTML = '<p class="rounded-xl bg-amber-100 p-3 font-bold">' + esc(X('labNeedData')) + '</p><div class="mt-3">' + btn('backTrain', esc(X('backStep')), CB1) + '</div>';
+    on(host, 'backTrain', 'click', axPrev); return;
+  }
+  function execute(id) {
+    const nc = st.classes.length, k = st.k || 3;
+    if (id === 'amount') { const rows = runAmount(st); return { rows: rows, text: X('exAmountRes', { a: 1, x: Math.round(rows[0].v * 100) + '%', y: Math.round(rows[rows.length - 1].v * 100) + '%' }) }; }
+    if (id === 'noise') {
+      const a = evalLOO(st.samples, k, nc, 0), b = evalLOO(st.samples, k, nc, S.noise);
+      return { rows: [{ label: X('clean'), v: a || 0, cls: 'bg-emerald-500' }, { label: X('noisy'), v: b || 0, cls: 'bg-rose-500' }], text: X('exNoiseRes', { x: Math.round((a || 0) * 100) + '%', f: S.noise, y: Math.round((b || 0) * 100) + '%' }) };
+    }
+    const left = [], right = [];
+    st.samples.forEach(s => (inkCenterX(s.g) < GRID / 2 - 0.5 ? left : right).push(s));
+    if (left.length < 2 || right.length < 2) return { none: true };
+    const same = evalLOO(left, k, nc, 0), other = evalSet(left, right, k, nc);
+    return { rows: [{ label: X('biasSame'), v: same || 0, cls: 'bg-emerald-500' }, { label: X('biasOther'), v: other || 0, cls: 'bg-rose-500' }], text: X('exBiasRes', { x: Math.round((same || 0) * 100) + '%', y: Math.round((other || 0) * 100) + '%' }) };
+  }
+  function draw() {
+    host.innerHTML = '<p class="font-bold">' + esc(X('expDone', { n: findings().length, m: exps.length })) + '</p>' +
+      exps.map(ex => {
+        const E = S.exp[ex.id] || (S.exp[ex.id] = {}), saved = findings().some(f => f.id === ex.id);
+        return '<div class="mt-3 rounded-2xl border-2 border-indigo-200 bg-white p-4">' + BI(ex.ask, 'font-extrabold') + BI(ex.hint, 'text-sm text-slate-600 mt-1') +
+          '<div class="mt-2 text-sm font-bold">' + esc(X('myGuess')) + '</div><div class="flex flex-wrap gap-2 mt-1">' +
+          ['guessMore', 'guessSame', 'guessLess'].map((g, i) => '<button type="button" data-g="' + ex.id + '|' + i + '" class="' + (E.guess === i ? CB1 : CB2) + '">' + esc(X(g)) + '</button>').join('') + '</div>' +
+          (ex.id === 'noise' ? '<label class="block mt-2 text-sm font-bold">' + esc(X('noiseLabel', { f: S.noise })) + '<input type="range" data-noise="1" min="10" max="50" step="10" value="' + S.noise + '" class="block w-full max-w-[220px]"></label>' : '') +
+          '<div class="mt-3">' + btn('run_' + ex.id, esc(X('runExp')), CB3, E.guess === undefined ? 'disabled' : '') + '</div>' +
+          (E.res ? (E.res.none ? '<p class="mt-2 rounded-xl bg-amber-100 p-2">' + esc(X('biasNone')) + '</p>' : '<div class="mt-3">' + barsHtml(E.res.rows) + '<p class="mt-2 text-sm">' + esc(E.res.text) + '</p></div>') : '') +
+          (E.res && !E.res.none ? '<div class="mt-3 text-sm font-bold">' + esc(X('myFinding')) + '</div>' + ta('fd_' + ex.id, E.text || '', 2, 120) + piiBox(E.text) +
+            '<div class="mt-2">' + (saved ? '<span class="font-bold text-emerald-700">' + esc(X('findingSaved')) + '</span>' : btn('sv_' + ex.id, esc(X('saveFinding')), CB1)) + '</div>' : '') + '</div>';
+      }).join('');
+    bind(host, '[data-g]', 'click', e => { const a = e.currentTarget.getAttribute('data-g').split('|'); S.exp[a[0]].guess = Number(a[1]); draw(); });
+    bind(host, '[data-noise]', 'change', e => { S.noise = Number(e.target.value) || 30; if (S.exp.noise) delete S.exp.noise.res; draw(); });
+    exps.forEach(ex => {
+      on(host, 'run_' + ex.id, 'click', () => { S.exp[ex.id].res = execute(ex.id); draw(); });
+      on(host, 'fd_' + ex.id, 'input', e => { S.exp[ex.id].text = e.target.value; });
+      on(host, 'sv_' + ex.id, 'click', () => {
+        const E = S.exp[ex.id], txt = String(E.text || '').trim();
+        if (!okText(txt, 4)) { showMsg(X('needLonger')); draw(); return; }
+        const list = findings().filter(f => f.id !== ex.id);
+        list.push({ id: ex.id, text: axMask(txt).slice(0, 120) });
+        ctxSet({ findings: list });
+        saveAiWork(); axMarkDone(step); draw();
+      });
+    });
+  }
+  draw();
+};
+</script>
+<script>
+/* =====================================================================
+ * AdventureActs2.html（純 JavaScript，由 index.html 載入）
+ * Part 5：第 3 關（翻譯、摘要、推薦、造句工作台）與第 4 關的造句延伸
+ * ===================================================================== */
+Object.assign(AXS, {
+  workshopTr: ['我的翻譯成果', 'Thành quả dịch thuật của tôi'],
+  srcLabel: ['原句', 'Câu gốc'], dirZV: ['中文 → 越南文', 'Tiếng Trung → Tiếng Việt'], dirVZ: ['越南文 → 中文', 'Tiếng Việt → Tiếng Trung'],
+  mineLbl: ['我自己翻譯', 'Mình tự dịch'], askAI: ['🤖 請 AI 翻譯', '🤖 Nhờ AI dịch'], aiLbl: ['AI 的翻譯', 'Bản dịch của AI'],
+  diffNote: ['紅色底線是兩個版本不一樣的地方。', 'Phần gạch đỏ là chỗ hai bản khác nhau.'], finalLbl: ['我覺得最好的版本', 'Bản mình thấy tốt nhất'],
+  saveTr: ['存成我的成果', 'Lưu thành quả'], ownText: ['或輸入自己的句子（不要有個資）', 'Hoặc nhập câu của bạn (không có thông tin cá nhân)'],
+  trNeedMine: ['先寫下你自己的翻譯，再請 AI 翻譯。', 'Hãy viết bản dịch của mình trước rồi mới nhờ AI.'],
+  sumPick: ['點出你覺得重要的句子（✋ 是你選的）', 'Chạm vào câu quan trọng (✋ là bạn chọn)'], sumLen: ['AI 摘要長度：{n} 句', 'Độ dài tóm tắt của AI: {n} câu'],
+  sumReveal: ['👀 看 AI 挑的重點', '👀 Xem AI chọn gì'], sumResult: ['你選了 {a} 句，AI 選了 {b} 句，重疊 {c} 句。', 'Bạn chọn {a} câu, AI chọn {b} câu, trùng {c} câu.'],
+  sumUseSearch: ['使用最近搜尋的維基段落', 'Dùng đoạn Wikipedia vừa tìm'], sumOwn: ['貼上自己的文字（不要有個資）', 'Dán văn bản của bạn (không thông tin cá nhân)'],
+  sumNeedMine: ['先點選至少 1 句你覺得重要的。', 'Hãy chọn ít nhất 1 câu bạn thấy quan trọng.'], sumUseText: ['使用這段文字', 'Dùng đoạn văn này'], sumTitle: ['我的摘要成果', 'Thành quả tóm tắt của tôi'],
+  like: ['👍 喜歡', '👍 Thích'], dislike: ['👎 不喜歡', '👎 Không thích'], recNeed: ['再評 {n} 個項目，AI 才能推薦。', 'Hãy đánh giá thêm {n} mục để AI gợi ý.'],
+  recFor: ['AI 推薦你：', 'AI gợi ý cho bạn:'], recBecause: ['因為你喜歡 {a}（共同點：{b}）', 'Vì bạn thích {a} (điểm chung: {b})'],
+  recChange: ['改變幾個喜好，看看推薦會不會不一樣！做了改變，這一步就完成囉。', 'Đổi vài lựa chọn để xem gợi ý có khác không! Khi đã đổi, bước này hoàn thành.'], recNone: ['目前沒有明顯的偏好，多評幾個吧！', 'Chưa thấy sở thích rõ ràng, hãy đánh giá thêm!'],
+  recTitle: ['我的推薦成果', 'Thành quả gợi ý của tôi'],
+  prLang: ['造句語言', 'Ngôn ngữ đặt câu'], prCorpus: ['AI 學過的句子（{n} 句）', 'Câu AI đã học ({n} câu)'], prAdd: ['再教 AI 一句（可不加）', 'Dạy AI thêm một câu (không bắt buộc)'],
+  prAddBtn: ['加入', 'Thêm'], prNext: ['下一個字（機率）', 'Chữ tiếp theo (xác suất)'], prNow: ['目前的句子：', 'Câu hiện tại:'], prReset: ['重新開始', 'Làm lại'],
+  prAuto: ['🤖 AI 接龍', '🤖 AI nối tiếp'], prBold: ['大膽程度：{n}', 'Độ liều lĩnh: {n}'], prEnd: ['（結束）', '(kết thúc)'], prSents: ['AI 寫過的句子', 'Các câu AI đã viết'],
+  prNote: ['我發現…（至少 4 個字）', 'Mình phát hiện… (ít nhất 4 ký tự)'], prSave: ['存成我的成果', 'Lưu thành quả'], prNeed: ['先按「AI 接龍」讓 AI 寫幾句。', 'Hãy bấm «AI nối tiếp» để AI viết vài câu.'],
+  prWhy: ['選一句「通順但不可信」的，說說為什麼（至少 4 個字）', 'Chọn một câu «trôi chảy nhưng không đáng tin» và nói vì sao (ít nhất 4 ký tự)'], prTitle: ['我的造句成果', 'Thành quả đặt câu của tôi'], prNonTitle: ['通順卻不可信的句子', 'Câu trôi chảy nhưng không đáng tin']
+});
+
+/* =====================================================================
+ * 第 3 關：翻譯工作台
+ * ===================================================================== */
+function lcsMark(a, b) {
+  const n = a.length, m = b.length, d = [];
+  for (let i = 0; i <= n; i++) d.push(new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) d[i][j] = a[i] === b[j] ? d[i + 1][j + 1] + 1 : Math.max(d[i + 1][j], d[i][j + 1]);
+  const ma = new Array(n).fill(false), mb = new Array(m).fill(false);
+  let i = 0, j = 0;
+  while (i < n && j < m) { if (a[i] === b[j]) { ma[i] = true; mb[j] = true; i++; j++; } else if (d[i + 1][j] >= d[i][j + 1]) i++; else j++; }
+  return { a: ma, b: mb };
+}
+function diffTokens(text, lang) {
+  return lang === 'zh' ? (String(text).match(/[㐀-鿿]|[a-zA-Z0-9]+/g) || []) : (String(text).toLowerCase().match(/[a-z0-9à-ỹ]+/g) || []);
+}
+function diffHtml(tokens, marks, lang) {
+  return tokens.map((tk, i) => marks[i] ? esc(tk) : '<span class="underline decoration-rose-500 decoration-2 text-rose-700">' + esc(tk) + '</span>').join(lang === 'zh' ? '' : ' ');
+}
+AX_ACT.translate_lab = function (host, step, p, S) {
+  const samples = p.samples || [];
+  S.dir = S.dir || (isVi() ? 'vz' : 'zv'); S.si = S.si || 0;
+  if (S.src === undefined) S.src = (samples[0] || ['', ''])[S.dir === 'zv' ? 0 : 1];
+  S.mine = S.mine || ''; S.final = S.final || '';
+  function srcLang() { return S.dir === 'zv' ? 'zh-TW' : 'vi'; }
+  function dstLang() { return S.dir === 'zv' ? 'vi' : 'zh-TW'; }
+  function draw() {
+    const dl = dstLang() === 'vi' ? 'vi' : 'zh';
+    let cmp = '';
+    if (S.ai) {
+      const a = diffTokens(S.mine, dl), b = diffTokens(S.ai, dl), m = lcsMark(a, b);
+      cmp = '<div class="mt-3 rounded-2xl bg-indigo-50 p-3"><div class="font-bold">' + esc(X('aiLbl')) + ' ' + spk(S.ai, dstLang() === 'vi' ? 'vi-VN' : 'zh-TW') + '</div><div class="text-lg mt-1">' + diffHtml(b, m.b, dl) + '</div>' +
+        '<div class="font-bold mt-2">' + esc(X('mineLbl')) + '</div><div class="text-lg mt-1">' + diffHtml(a, m.a, dl) + '</div><p class="text-sm text-slate-600 mt-2">' + esc(X('diffNote')) + '</p></div>' +
+        '<div class="mt-3 font-bold">' + esc(X('finalLbl')) + '</div>' + ta('trFinal', S.final, 2, 200) + piiBox(S.final) +
+        '<div class="mt-2">' + btn('trSave', esc(X('saveTr')), CB1) + '</div>';
+    }
+    host.innerHTML = '<div class="flex flex-wrap gap-2"><button type="button" data-d="zv" class="' + (S.dir === 'zv' ? CB1 : CB2) + '">' + esc(X('dirZV')) + '</button><button type="button" data-d="vz" class="' + (S.dir === 'vz' ? CB1 : CB2) + '">' + esc(X('dirVZ')) + '</button></div>' +
+      '<div class="mt-3 flex flex-wrap gap-2">' + samples.map((s, i) => '<button type="button" data-s="' + i + '" class="' + CB2 + ' text-sm">' + esc(cutText(s[S.dir === 'zv' ? 0 : 1], 14)) + '</button>').join('') + '</div>' +
+      '<div class="mt-3 font-bold">' + esc(X('srcLabel')) + ' ' + spk(S.src, srcLang() === 'vi' ? 'vi-VN' : 'zh-TW') + '</div>' +
+      (p.custom_text ? ta('trSrc', S.src, 2, 120) + '<p class="text-xs text-slate-500">' + esc(X('ownText')) + '</p>' + piiBox(S.src) : '<div class="text-xl rounded-xl bg-slate-50 p-3">' + esc(S.src) + '</div>') +
+      '<div class="mt-3 font-bold">' + esc(X('mineLbl')) + '</div>' + ta('trMine', S.mine, 2, 200) + piiBox(S.mine) +
+      '<div class="mt-2">' + btn('trAsk', esc(S.busy ? X('busy') : X('askAI')), CB3, S.busy ? 'disabled' : '') + '</div>' +
+      (S.err ? '<p class="mt-2 rounded-xl bg-amber-100 p-2">' + esc(X('failNet', { e: S.err })) + '</p>' : '') + cmp;
+    bind(host, '[data-d]', 'click', e => { S.dir = e.currentTarget.getAttribute('data-d'); S.src = (samples[S.si] || ['', ''])[S.dir === 'zv' ? 0 : 1]; S.ai = ''; S.mine = ''; S.final = ''; draw(); });
+    bind(host, '[data-s]', 'click', e => { S.si = Number(e.currentTarget.getAttribute('data-s')); S.src = samples[S.si][S.dir === 'zv' ? 0 : 1]; S.ai = ''; S.mine = ''; S.final = ''; draw(); });
+    on(host, 'trSrc', 'input', e => { S.src = e.target.value; });
+    on(host, 'trMine', 'input', e => { S.mine = e.target.value; });
+    on(host, 'trFinal', 'input', e => { S.final = e.target.value; });
+    on(host, 'trAsk', 'click', async () => {
+      const q = String(S.src || '').trim();
+      if (!okText(S.mine, 1)) { showMsg(X('trNeedMine')); return; }
+      if (!q || hasPII(q) || hasPII(S.mine)) { showMsg(X('piiWarn')); return; }
+      S.busy = true; S.err = ''; draw();
+      try { const r = await apiGet({ action: 'translate', q: q, from: srcLang(), to: dstLang() }); S.ai = r.translated || ''; S.final = S.final || S.ai; }
+      catch (err) { S.err = err.message; }
+      S.busy = false; draw();
+    });
+    on(host, 'trSave', 'click', () => {
+      if (!okText(S.final, 1)) { showMsg(X('piiWarn')); return; }
+      axWork('translate_pair', 3, X('workshopTr'), { dir: S.dir, src: S.src, ai: S.ai, mine: S.mine, final: S.final });
+      axMarkDone(step); draw();
+    });
+  }
+  draw();
+};
+
+/* =====================================================================
+ * 第 3 關：摘要工作台
+ * ===================================================================== */
+const SUM_STOP = ['的', '了', '是', '在', '和', '有', '我', '也', '都', '就', '會', '而', '很', '它', '牠', 'và', 'là', 'của', 'có', 'những', 'một', 'các', 'trong', 'cho', 'thì', 'khi', 'được'];
+function aiPick(sents, n, lang) {
+  const freq = {};
+  sents.forEach(s => toksOf(s, lang).forEach(w => { if (SUM_STOP.indexOf(w) < 0) freq[w] = (freq[w] || 0) + 1; }));
+  const sc = sents.map((s, i) => {
+    const tk = toksOf(s, lang).filter(w => SUM_STOP.indexOf(w) < 0), sum = tk.reduce((a, w) => a + freq[w], 0);
+    return { i: i, v: (tk.length ? sum / Math.sqrt(tk.length) : 0) + (i === 0 ? 0.5 : 0) };
+  });
+  return sc.sort((a, b) => b.v - a.v).slice(0, n).map(x => x.i).sort((a, b) => a - b);
+}
+AX_ACT.summarize_lab = function (host, step, p, S) {
+  const texts = p.texts || [];
+  S.ti = S.ti || 0; S.mine = S.mine || []; S.n = S.n || 2;
+  function curText() { return S.custom ? S.custom : P((texts[S.ti] || {}).b || ''); }
+  function draw() {
+    const text = curText(), sents = sentsOf(text), lg = isZhText(text) ? 'zh' : 'vi', maxN = Math.min(p.max_sentences || 5, Math.max(1, sents.length));
+    if (S.n > maxN) S.n = maxN;
+    const ai = S.reveal ? aiPick(sents, S.n, lg) : [], overlap = ai.filter(i => S.mine.indexOf(i) >= 0).length;
+    const lastRes = state.lastResult, ext = lastRes ? ((isVi() ? (lastRes.vi_result || {}) : (lastRes.zh_result || {})).extract || '') : '';
+    host.innerHTML = '<div class="flex flex-wrap gap-2">' + texts.map((x, i) => '<button type="button" data-t="' + i + '" class="' + (!S.custom && S.ti === i ? CB1 : CB2) + ' text-sm">' + esc(P(x.t)) + '</button>').join('') +
+      (ext ? btn('sumSearch', esc(X('sumUseSearch')), CB2 + ' text-sm') : '') + '</div>' +
+      (p.custom_text ? '<div class="mt-2 text-xs text-slate-500">' + esc(X('sumOwn')) + '</div>' + ta('sumOwn', S.custom || '', 3, 600) + piiBox(S.custom) + '<div class="mt-1">' + btn('sumUse', esc(X('sumUseText')), CB2 + ' text-sm') + '</div>' : '') +
+      '<div class="mt-3 font-bold">' + esc(X('sumPick')) + '</div><div class="mt-2 space-y-2">' +
+      sents.map((s, i) => '<button type="button" data-p="' + i + '" class="block w-full text-left rounded-xl border-2 p-2 ' + (S.mine.indexOf(i) >= 0 ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 bg-white') + (ai.indexOf(i) >= 0 ? ' ring-4 ring-amber-300' : '') + '">' +
+        (S.mine.indexOf(i) >= 0 ? '✋ ' : '') + (ai.indexOf(i) >= 0 ? '🤖 ' : '') + esc(s) + '</button>').join('') + '</div>' +
+      '<label class="block mt-3 font-bold">' + esc(X('sumLen', { n: S.n })) + '<input id="sumN" type="range" min="1" max="' + maxN + '" step="1" value="' + S.n + '" class="block w-full max-w-[220px]"></label>' +
+      '<div class="mt-2">' + btn('sumGo', esc(X('sumReveal')), CB3) + '</div>' +
+      (S.reveal ? '<p class="mt-3 rounded-xl bg-emerald-100 p-3 font-bold">' + esc(X('sumResult', { a: S.mine.length, b: ai.length, c: overlap })) + '</p>' : '');
+    bind(host, '[data-t]', 'click', e => { S.ti = Number(e.currentTarget.getAttribute('data-t')); S.custom = ''; S.mine = []; S.reveal = false; draw(); });
+    on(host, 'sumSearch', 'click', () => { S.custom = ext; S.mine = []; S.reveal = false; draw(); });
+    on(host, 'sumOwn', 'input', e => { S.ownTmp = e.target.value; });
+    on(host, 'sumUse', 'click', () => {
+      const v = String(S.ownTmp !== undefined ? S.ownTmp : (S.custom || '')).trim();
+      if (!v || hasPII(v)) { showMsg(X('piiWarn')); return; }
+      S.custom = v.slice(0, 600); S.mine = []; S.reveal = false; draw();
+    });
+    bind(host, '[data-p]', 'click', e => { const i = Number(e.currentTarget.getAttribute('data-p')), k = S.mine.indexOf(i); if (k >= 0) S.mine.splice(k, 1); else S.mine.push(i); draw(); });
+    on(host, 'sumN', 'change', e => { S.n = Number(e.target.value) || 1; draw(); });
+    on(host, 'sumGo', 'click', () => {
+      if (!S.mine.length) { showMsg(X('sumNeedMine')); return; }
+      S.reveal = true;
+      const a2 = aiPick(sents, S.n, lg), ov = a2.filter(i => S.mine.indexOf(i) >= 0).length;
+      axWork('summary', 3, X('sumTitle'), { mine: S.mine.length, ai: a2.length, overlap: ov, n: S.n });
+      axMarkDone(step); draw();
+    });
+  }
+  draw();
+};
+
+/* =====================================================================
+ * 第 3 關：推薦工作台
+ * ===================================================================== */
+AX_ACT.recommend_lab = function (host, step, p, S) {
+  const items = p.items || [], tagMap = p.tags || {}, need = p.rate_min || 6;
+  S.rate = S.rate || {};
+  function tagName(tg) { return tagMap[tg] ? P(tagMap[tg]) : tg; }
+  function ratedCount() { return Object.keys(S.rate).filter(k => S.rate[k]).length; }
+  function recommend() {
+    const w = {};
+    items.forEach((it, i) => { const r = S.rate[i]; if (r) it.tags.forEach(tg => { w[tg] = (w[tg] || 0) + r; }); });
+    let pool = items.map((it, i) => i).filter(i => !S.rate[i]);
+    if (!pool.length) pool = items.map((it, i) => i);
+    const sc = pool.map(i => ({ i: i, v: items[i].tags.reduce((a, tg) => a + (w[tg] || 0), 0) / items[i].tags.length }));
+    sc.sort((a, b) => b.v - a.v);
+    const best = sc[0];
+    if (!best || best.v <= 0) return null;
+    const shared = items[best.i].tags.filter(tg => (w[tg] || 0) > 0);
+    const liked = items.filter((it, i) => S.rate[i] === 1 && it.tags.some(tg => shared.indexOf(tg) >= 0)).map(it => P(it.t));
+    return { i: best.i, shared: shared, liked: liked };
+  }
+  function draw() {
+    const rated = ratedCount(), rec = rated >= need ? recommend() : null;
+    host.innerHTML = '<div class="grid grid-cols-2 sm:grid-cols-3 gap-3">' + items.map((it, i) => '<div class="rounded-2xl border-2 ' + (S.rate[i] === 1 ? 'border-emerald-400 bg-emerald-50' : (S.rate[i] === -1 ? 'border-rose-300 bg-rose-50' : 'border-slate-200 bg-white')) + ' p-3 text-center"><div class="text-3xl">' + esc(it.e) + '</div><div class="font-bold">' + esc(P(it.t)) + '</div><div class="text-xs text-slate-500">' + esc(P(it.t, true)) + '</div>' +
+      '<div class="mt-2 flex justify-center gap-1"><button type="button" data-r="' + i + '|1" class="' + (S.rate[i] === 1 ? CB3 : CB2) + ' text-sm px-2">' + esc(X('like')) + '</button><button type="button" data-r="' + i + '|-1" class="' + (S.rate[i] === -1 ? CB1 : CB2) + ' text-sm px-2">' + esc(X('dislike')) + '</button></div></div>').join('') + '</div>' +
+      (rated < need ? '<p class="mt-3 font-bold">' + esc(X('recNeed', { n: need - rated })) + '</p>' :
+        (rec ? '<div class="mt-4 rounded-2xl bg-amber-50 border-2 border-amber-300 p-4"><div class="font-extrabold">' + esc(X('recFor')) + ' ' + esc(items[rec.i].e + ' ' + P(items[rec.i].t)) + '</div><p class="mt-1">' + esc(X('recBecause', { a: rec.liked.join('、') || '—', b: rec.shared.map(tagName).join('、') })) + '</p><p class="mt-2 text-sm text-slate-600">' + esc(X('recChange')) + '</p></div>'
+          : '<p class="mt-3 rounded-xl bg-amber-100 p-3">' + esc(X('recNone')) + '</p>'));
+    bind(host, '[data-r]', 'click', e => {
+      const a = e.currentTarget.getAttribute('data-r').split('|'), i = Number(a[0]), v = Number(a[1]);
+      const wasShown = ratedCount() >= need, before = wasShown ? recommend() : null;
+      S.rate[i] = S.rate[i] === v ? 0 : v;
+      const after = ratedCount() >= need ? recommend() : null;
+      if (wasShown && after) {
+        const names = items.filter((it, j) => S.rate[j] === 1).map(it => P(it.t));
+        axWork('recommend', 3, X('recTitle'), { rated: ratedCount(), rec: P(items[after.i].t), liked: names, before: before ? P(items[before.i].t) : '' });
+        axMarkDone(step);
+      }
+      draw();
+    });
+  }
+  draw();
+};
+
+/* =====================================================================
+ * 第 3、4 關：造句工作台（預測下一個字）
+ * ===================================================================== */
+function buildModel(sentences, lang) {
+  const next = {}, uni = {};
+  sentences.forEach(s => {
+    const tk = ['<s>'].concat(toksOf(s, lang)).concat(['</s>']);
+    for (let i = 0; i < tk.length - 1; i++) { next[tk[i]] = next[tk[i]] || {}; next[tk[i]][tk[i + 1]] = (next[tk[i]][tk[i + 1]] || 0) + 1; }
+    tk.forEach(w => { if (w !== '<s>') uni[w] = (uni[w] || 0) + 1; });
+  });
+  return { next: next, uni: uni };
+}
+function nextDist(model, last) {
+  const d = model.next[last] || model.uni, keys = Object.keys(d), tot = keys.reduce((a, k) => a + d[k], 0) || 1;
+  return keys.map(k => ({ w: k, p: d[k] / tot })).sort((a, b) => b.p - a.p);
+}
+function pickTok(dist, temp) {
+  if (!dist.length) return '</s>';
+  if (temp <= 0.05) return dist[0].w;
+  const ws = dist.map(x => Math.pow(x.p, 1 / temp)), tot = ws.reduce((a, b) => a + b, 0);
+  let r = Math.random() * tot;
+  for (let i = 0; i < dist.length; i++) { r -= ws[i]; if (r <= 0) return dist[i].w; }
+  return dist[0].w;
+}
+function joinToks(tk, lang) { return lang === 'zh' ? tk.join('') : tk.join(' '); }
+AX_ACT.predict_lab = function (host, step, p, S) {
+  const nonsense = p.mode === 'nonsense', corpus = p.corpus || [];
+  S.lc = S.lc || (isVi() ? 'vi' : 'zh'); S.cur = S.cur || []; S.sents = S.sents || []; S.extra = S.extra || []; S.bold = S.bold === undefined ? 4 : S.bold;
+  function sentences() { return corpus.map(c => c[S.lc === 'vi' ? 1 : 0]).concat(S.extra.filter(s => isZhText(s) === (S.lc === 'zh'))); }
+  function lastTok() { return S.cur.length ? S.cur[S.cur.length - 1] : '<s>'; }
+  function generate(model) {
+    const tk = S.cur.slice();
+    for (let i = 0; i < 12; i++) {
+      const d = nextDist(model, tk.length ? tk[tk.length - 1] : '<s>'), w = pickTok(d, S.bold / 6);
+      if (w === '</s>') break;
+      tk.push(w);
+    }
+    if (tk.length) { S.sents.push(joinToks(tk, S.lc)); if (S.sents.length > 6) S.sents.shift(); }
+    S.cur = []; S.pickS = undefined;
+  }
+  function noteVal() { return nonsense ? S.why : S.note; }
+  function draw() {
+    const model = buildModel(sentences(), S.lc), d = nextDist(model, lastTok()).slice(0, 5), tts = S.lc === 'vi' ? 'vi-VN' : 'zh-TW';
+    host.innerHTML = '<div class="flex flex-wrap gap-2 items-center"><span class="font-bold">' + esc(X('prLang')) + '</span><button type="button" data-lc="zh" class="' + (S.lc === 'zh' ? CB1 : CB2) + '">中文</button><button type="button" data-lc="vi" class="' + (S.lc === 'vi' ? CB1 : CB2) + '">Tiếng Việt</button></div>' +
+      '<details class="mt-2 text-sm"><summary class="cursor-pointer font-bold">' + esc(X('prCorpus', { n: sentences().length })) + '</summary><ul class="list-disc pl-5 mt-1">' + sentences().map(s => '<li>' + esc(s) + '</li>').join('') + '</ul>' +
+      '<div class="mt-2">' + esc(X('prAdd')) + '</div><div class="flex gap-2 mt-1">' + inp('prExtra', '', 30, 'flex-1') + btn('prAddBtn', esc(X('prAddBtn')), CB2) + '</div></details>' +
+      '<div class="mt-3 font-bold">' + esc(X('prNow')) + ' <span class="text-xl">' + esc(joinToks(S.cur, S.lc) || '…') + '</span></div>' +
+      '<div class="mt-2 text-sm font-bold">' + esc(X('prNext')) + '</div><div class="mt-1 space-y-1">' + d.map((x, i) => '<button type="button" data-w="' + i + '" class="flex w-full items-center gap-2 text-left"><span class="w-24 shrink-0 text-center ' + CB2 + '">' + esc(x.w === '</s>' ? X('prEnd') : x.w) + '</span><span class="flex-1 h-5 rounded-full bg-slate-100 overflow-hidden"><span class="block h-5 bg-indigo-500" style="width:' + Math.round(x.p * 100) + '%"></span></span><span class="w-12 text-right text-sm font-bold">' + Math.round(x.p * 100) + '%</span></button>').join('') + '</div>' +
+      '<div class="mt-3 flex flex-wrap gap-2 items-center">' + btn('prAuto', esc(X('prAuto')), CB3) + btn('prReset', esc(X('prReset')), CB2) +
+      '<label class="text-sm font-bold">' + esc(X('prBold', { n: S.bold })) + '<input id="prBold" type="range" min="0" max="10" step="1" value="' + S.bold + '" class="block w-40"></label></div>' +
+      (S.sents.length ? '<div class="mt-4 font-bold">' + esc(X('prSents')) + '</div><div class="mt-1 space-y-1">' + S.sents.map((s, i) => nonsense ?
+        '<label class="flex items-center gap-2 rounded-xl border-2 ' + (S.pickS === i ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200') + ' p-2"><input type="radio" name="prPick" data-pk="' + i + '" ' + (S.pickS === i ? 'checked' : '') + '><span>' + esc(s) + '</span> ' + spk(s, tts) + '</label>' :
+        '<div class="rounded-xl bg-slate-50 p-2">' + esc(s) + ' ' + spk(s, tts) + '</div>').join('') + '</div>' : '<p class="mt-3 text-sm text-slate-600">' + esc(X('prNeed')) + '</p>') +
+      (S.sents.length ? '<div class="mt-3 font-bold">' + esc(X(nonsense ? 'prWhy' : 'prNote')) + '</div>' + ta('prNote', noteVal(), 2, 120) + piiBox(noteVal()) + '<div class="mt-2">' + btn('prSave', esc(X('prSave')), CB1) + '</div>' : '');
+    bind(host, '[data-lc]', 'click', e => { S.lc = e.currentTarget.getAttribute('data-lc'); S.cur = []; S.sents = []; S.pickS = undefined; draw(); });
+    on(host, 'prAddBtn', 'click', () => {
+      const v = $('#prExtra', host).value.trim();
+      if (!v || hasPII(v)) { showMsg(X('piiWarn')); return; }
+      if (S.extra.length < 5) S.extra.push(v.slice(0, 30));
+      draw();
+    });
+    bind(host, '[data-w]', 'click', e => {
+      const x = d[Number(e.currentTarget.getAttribute('data-w'))];
+      if (x.w === '</s>') { if (S.cur.length) { S.sents.push(joinToks(S.cur, S.lc)); S.cur = []; } } else S.cur.push(x.w);
+      draw();
+    });
+    on(host, 'prAuto', 'click', () => { generate(model); draw(); });
+    on(host, 'prReset', 'click', () => { S.cur = []; draw(); });
+    on(host, 'prBold', 'input', e => { S.bold = Number(e.target.value) || 0; });
+    on(host, 'prBold', 'change', () => draw());
+    bind(host, '[data-pk]', 'change', e => { S.pickS = Number(e.target.getAttribute('data-pk')); draw(); });
+    on(host, 'prNote', 'input', e => { if (nonsense) S.why = e.target.value; else S.note = e.target.value; });
+    on(host, 'prSave', 'click', () => {
+      const ok = nonsense ? (S.pickS !== undefined && S.sents[S.pickS] && okText(S.why, 4)) : okText(S.note, 4);
+      if (!ok) { showMsg(X('needLonger')); return; }
+      if (nonsense) axWork('nonsense', 4, X('prNonTitle'), { sentence: S.sents[S.pickS], why: axMask(S.why).slice(0, 120) });
+      else axWork('predict', 3, X('prTitle'), { corpus: sentences().length, sentences: S.sents.slice(-3), note: axMask(S.note).slice(0, 120), lang: S.lc });
+      axMarkDone(step); draw();
+    });
+  }
+  draw();
+};
+</script>
+<script>
+/* =====================================================================
+ * AdventureActs3.html（純 JavaScript，由 index.html 載入）
+ * Part 6：第 4 關（破解我的 AI、查證小偵探）
+ * Part 7：第 5 關與畢業（提問組合器、學習卡、守則、展示日）
+ * ===================================================================== */
+Object.assign(AXS, {
+  foolNeed: ['要先在第 2 關訓練好你的 AI（每類至少 2 張示範）。', 'Cần huấn luyện AI ở màn 2 trước (mỗi nhóm ít nhất 2 ví dụ).'], goStage2: ['去第 2 關', 'Đến màn 2'],
+  taskPick: ['選一張任務卡', 'Chọn một thẻ nhiệm vụ'], hintLbl: ['提示：', 'Gợi ý: '], fooledQ: ['AI 猜對了嗎？', 'AI đoán đúng không?'], fooled: ['😈 騙過它了（猜錯）', '😈 Đánh lừa được (đoán sai)'], notFooled: ['😇 它猜對了', '😇 Nó đoán đúng'],
+  reasonQ: ['你覺得它為什麼猜錯？', 'Theo bạn vì sao nó đoán sai?'], bugLog: ['AI 錯誤日誌（騙過 {n} / {m} 次）', 'Nhật ký lỗi AI (đã lừa {n} / {m} lần)'],
+  bugTitle: ['我的 AI 錯誤日誌', 'Nhật ký lỗi AI của tôi'], logged: ['已記錄！', 'Đã ghi!'],
+  claimPick: ['選一句「AI 說的話」來查證', 'Chọn một câu «AI nói» để kiểm chứng'], searchIt: ['🔍 搜尋', '🔍 Tìm kiếm'], zhSrc: ['中文維基', 'Wikipedia tiếng Trung'], viSrc: ['越南文維基', 'Wikipedia tiếng Việt'],
+  tapEv: ['點選可以當證據的句子（至少 2 句）', 'Chạm vào câu làm bằng chứng (ít nhất 2 câu)'], myVerdict: ['我的結論', 'Kết luận của mình'], vTrue: ['✅ 可信', '✅ Đáng tin'], vFalse: ['❌ 不可信', '❌ Không đáng tin'], vUnsure: ['❓ 不確定', '❓ Chưa chắc'],
+  submitRep: ['送出查證報告', 'Gửi báo cáo kiểm chứng'], repNeed: ['請選至少 2 句證據並做出結論。', 'Hãy chọn ít nhất 2 câu bằng chứng và đưa ra kết luận.'], noWiki: ['這個來源找不到資料。', 'Không tìm thấy dữ liệu ở nguồn này.'],
+  compareRes: ['你的結論：{a}　參考結論：{b}', 'Kết luận của bạn: {a}　Kết luận tham khảo: {b}'], factTitle: ['我的查證報告', 'Báo cáo kiểm chứng của tôi'],
+  pTopic: ['我想查的主題（一個詞）', 'Chủ đề mình muốn tìm (một từ)'], pScore: ['問題完整度：{n}%', 'Độ đầy đủ của câu hỏi: {n}%'], pVague: ['「隨便問」', '«Hỏi qua loa»'], pGood: ['「好好問」', '«Hỏi cẩn thận»'],
+  pCopy: ['📋 複製我的問題', '📋 Sao chép câu hỏi'], pCopied: ['已複製！', 'Đã sao chép!'], pSearch: ['🔍 用主題搜尋', '🔍 Tìm theo chủ đề'], pNeed: ['至少填 3 格、完整度 70% 以上，並且複製或搜尋一次。', 'Điền ít nhất 3 ô, đầy đủ từ 70%, và sao chép hoặc tìm kiếm một lần.'],
+  pTitle: ['我的提問紀錄', 'Bản ghi câu hỏi của tôi'], pChk1: ['說了自己的身分', 'Nói rõ vai trò của mình'], pChk2: ['說了想做什麼', 'Nói rõ muốn làm gì'], pChk3: ['說了想要的格式', 'Nói rõ định dạng mong muốn'], pChk4: ['說了限制', 'Nói rõ giới hạn'],
+  cardWord: ['選一個詞或自己輸入', 'Chọn một từ hoặc tự nhập'], cardGo: ['🔍 查詢並做卡片', '🔍 Tra cứu và làm thẻ'], cardEx: ['我的例句（至少 4 個字）', 'Câu ví dụ của mình (ít nhất 4 ký tự)'],
+  cardSave: ['⭐ 存進單字庫', '⭐ Lưu vào kho từ vựng'], cardSaved: ['已存進單字庫，可到「單字卡」練習！', 'Đã lưu vào kho từ vựng, hãy luyện ở «Thẻ từ»!'], cardDup: ['單字庫裡已經有這張卡囉，這一步算完成！', 'Thẻ này đã có trong kho, bước này tính là hoàn thành!'],
+  cardNo: ['找不到這個詞的資料，換一個詞試試。', 'Không tìm thấy dữ liệu cho từ này, hãy thử từ khác.'], cardTitle: ['我的 AI 學習卡', 'Thẻ học AI của tôi'],
+  plEdit: ['改成你自己的話', 'Viết lại bằng lời của bạn'], plAlt: ['換個說法', 'Đổi cách nói'], plOk: ['✅ 確認', '✅ Xác nhận'], plNeedAll: ['五條守則都要確認，海報才會出現。', 'Cần xác nhận cả năm quy tắc thì áp phích mới hiện ra.'],
+  plPosterTitle: ['{name} 的 AI 使用守則', 'Quy tắc dùng AI của {name}'], plTitle: ['我的 AI 守則海報', 'Áp phích quy tắc AI của tôi'], plPrint: ['🖨️ 列印海報', '🖨️ In áp phích'],
+  demoView: ['我看完作品了', 'Mình đã xem xong'], demoPick: ['選一件最得意的作品', 'Chọn sản phẩm bạn tự hào nhất'], demoAI: ['🧠 現場考考我訓練的 AI', '🧠 Thử AI mình đã huấn luyện ngay tại đây'],
+  demoQ1: ['我學到的 AI 是…', 'Điều mình học được về AI là…'], demoQ2: ['AI 的限制是…', 'Giới hạn của AI là…'], demoQ3: ['我會這樣用 AI…', 'Mình sẽ dùng AI như thế này…'],
+  demoFinish: ['🎤 完成展示', '🎤 Hoàn thành trình diễn'], demoNeed: ['三個答案都要寫（每個至少 6 個字，不要有個資）。', 'Cần viết cả ba câu (mỗi câu ít nhất 6 ký tự, không thông tin cá nhân).'], demoTitle: ['我的展示日', 'Ngày trình diễn của tôi'],
+  demoNoAI: ['還沒有訓練 AI，可以選別的作品展示。', 'Chưa có AI nào được huấn luyện, hãy chọn sản phẩm khác để trình diễn.']
+});
+
+/* =====================================================================
+ * 第 4 關：破解我的 AI
+ * ===================================================================== */
+AX_ACT.fool_ai = function (host, step, p, S) {
+  const st = aiStore(), tasks = p.tasks || [], reasons = p.reasons || [], minFool = p.min_fooled || 2;
+  S.log = S.log || []; S.ti = S.ti || 0;
+  if (!aiReady(st, 2)) {
+    host.innerHTML = '<p class="rounded-xl bg-amber-100 p-3 font-bold">' + esc(X('foolNeed')) + '</p><div class="mt-3">' + btn('goS2', esc(X('goStage2')), CB1) + '</div>';
+    on(host, 'goS2', 'click', () => axGoStage(2)); return;
+  }
+  function draw() {
+    const t = S.test, task = tasks[S.ti] || { t: ['', ''], hint: ['', ''] };
+    host.innerHTML = '<div class="font-bold">' + esc(X('taskPick')) + '</div><div class="mt-1 flex flex-wrap gap-2">' + tasks.map((x, i) => '<button type="button" data-ti="' + i + '" class="' + (S.ti === i ? CB1 : CB2) + ' text-sm">' + esc(P(x.t)) + '</button>').join('') + '</div>' +
+      '<p class="mt-2 text-sm text-slate-600">' + esc(X('hintLbl')) + esc(P(task.hint)) + '</p>' +
+      '<div class="mt-3 flex flex-wrap gap-4"><div><div id="padHold"></div><div class="mt-2 flex gap-2">' + btn('padClear', esc(X('clearPad')), CB2) + btn('padTest', esc(X('testAI')), CB3) + '</div></div>' +
+      '<div class="flex-1 min-w-[220px]">' + (t ? predictHtml(st, t) +
+        (!t.marked ? '<div class="mt-2 font-bold">' + esc(X('fooledQ')) + '</div><div class="mt-1 flex flex-wrap gap-2">' + btn('fBad', esc(X('fooled')), CB1) + btn('fOk', esc(X('notFooled')), CB2) + '</div>' : '') +
+        (t.marked === 'bad' && !t.logged ? '<div class="mt-2 font-bold">' + esc(X('reasonQ')) + '</div><div class="mt-1 flex flex-wrap gap-2">' + reasons.map((r, i) => '<button type="button" data-rs="' + i + '" class="' + CB2 + ' text-sm">' + esc(P(r.t)) + '</button>').join('') + '</div>' : '') +
+        (t.logged ? '<p class="mt-2 rounded-xl bg-emerald-100 p-2 font-bold">' + esc(X('logged')) + '</p>' : '') : '') + '</div></div>' +
+      '<div class="mt-4 font-extrabold">' + esc(X('bugLog', { n: S.log.length, m: minFool })) + '</div><ul class="mt-1 space-y-1 text-sm">' +
+      S.log.map(l => '<li class="rounded-xl bg-slate-50 p-2">😈 ' + esc(P(l.task)) + ' → ' + esc(l.guess) + ' · ' + esc(P(l.reason)) + '</li>').join('') + '</ul>';
+    const pad = padAttach(S, 'pad', $('#padHold', host));
+    paintThumbs(host);
+    bind(host, '[data-ti]', 'click', e => { S.ti = Number(e.currentTarget.getAttribute('data-ti')); draw(); });
+    on(host, 'padClear', 'click', () => pad.clear());
+    on(host, 'padTest', 'click', () => {
+      if (pad.empty()) { showMsg(X('drawFirst')); return; }
+      const g = pad.grid();
+      S.test = { g: g, pred: knnPredict(st.samples, vecOf(g), st.k || 3, st.classes.length), marked: false, logged: false };
+      draw();
+    });
+    on(host, 'fOk', 'click', () => { S.test.marked = 'ok'; draw(); });
+    on(host, 'fBad', 'click', () => { S.test.marked = 'bad'; draw(); });
+    bind(host, '[data-rs]', 'click', e => {
+      const r = reasons[Number(e.currentTarget.getAttribute('data-rs'))];
+      S.log.push({ task: task.t, reason: r.t, guess: clsLabel(st.classes[S.test.pred.guess]), conf: Math.round(S.test.pred.conf * 100) });
+      S.test.logged = true;
+      ctxSet({ fooled: S.log.length });
+      if (S.log.length >= minFool) {
+        axWork('bug_log', 4, X('bugTitle'), { fooled: S.log.length, entries: S.log.map(l => ({ task: P(l.task), reason: P(l.reason), guess: l.guess })) });
+        axMarkDone(step);
+      }
+      draw();
+    });
+  }
+  draw();
+};
+
+/* =====================================================================
+ * 第 4 關：查證小偵探
+ * ===================================================================== */
+AX_ACT.fact_check = function (host, step, p, S) {
+  const claims = p.claims || [];
+  S.ci = S.ci || 0; S.ev = S.ev || [];
+  function verdictLbl(v) { return X(v === 'true' ? 'vTrue' : (v === 'false' ? 'vFalse' : 'vUnsure')); }
+  function pane(res, key, title, lang) {
+    const r = res && res[key];
+    if (!r || !r.found) return '<div class="rounded-2xl bg-slate-50 p-3"><div class="font-bold">' + esc(title) + '</div><p class="text-sm">' + esc(X('noWiki')) + '</p></div>';
+    return '<div class="rounded-2xl bg-slate-50 p-3"><div class="font-bold">' + esc(title) + ' · ' + esc(r.title || '') + '</div><div class="mt-1 space-y-1">' +
+      sentsOf(r.extract).slice(0, 6).map((s, i) => '<button type="button" data-ev="' + lang + '|' + i + '" class="block w-full text-left rounded-lg border-2 p-2 text-sm ' + (S.ev.some(e => e.s === s) ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 bg-white') + '">' + esc(s) + '</button>').join('') + '</div></div>';
+  }
+  function draw() {
+    const c = claims[S.ci] || { t: ['', ''], q: ['', ''] };
+    host.innerHTML = '<div class="font-bold">' + esc(X('claimPick')) + '</div><div class="mt-1 space-y-2">' + claims.map((x, i) => '<button type="button" data-ci="' + i + '" class="block w-full text-left rounded-xl border-2 p-3 ' + (S.ci === i ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 bg-white') + '">' + esc(P(x.t)) + '</button>').join('') + '</div>' +
+      '<div class="mt-3 flex gap-2">' + inp('fcQ', S.q !== undefined ? S.q : P(c.q), 40, 'flex-1') + btn('fcGo', esc(S.busy ? X('searching') : X('searchIt')), CB1, S.busy ? 'disabled' : '') + '</div>' +
+      (S.err ? '<p class="mt-2 rounded-xl bg-amber-100 p-2">' + esc(X('failNet', { e: S.err })) + '</p>' : '') +
+      (S.res ? '<div class="mt-3 font-bold">' + esc(X('tapEv')) + '</div><div class="mt-2 grid gap-3 sm:grid-cols-2">' + pane(S.res, 'zh_result', X('zhSrc'), 'zh') + pane(S.res, 'vi_result', X('viSrc'), 'vi') + '</div>' +
+        '<div class="mt-3 font-bold">' + esc(X('myVerdict')) + '</div><div class="mt-1 flex flex-wrap gap-2">' + ['true', 'false', 'unsure'].map(v => '<button type="button" data-v="' + v + '" class="' + (S.v === v ? CB1 : CB2) + '">' + esc(verdictLbl(v)) + '</button>').join('') + '</div>' +
+        '<div class="mt-3">' + btn('fcSubmit', esc(X('submitRep')), CB3) + '</div>' : '') +
+      (S.report ? '<div class="mt-3 rounded-2xl bg-emerald-50 border-2 border-emerald-300 p-3"><div class="font-bold">' + esc(X('compareRes', { a: verdictLbl(S.report.mine), b: verdictLbl(S.report.official) })) + '</div><p class="mt-1">' + esc(P(S.report.why)) + '</p></div>' : '');
+    bind(host, '[data-ci]', 'click', e => { S.ci = Number(e.currentTarget.getAttribute('data-ci')); S.q = undefined; S.res = null; S.ev = []; S.v = ''; S.report = null; draw(); });
+    on(host, 'fcQ', 'input', e => { S.q = e.target.value; });
+    on(host, 'fcGo', 'click', async () => {
+      const q = String(S.q !== undefined ? S.q : P(c.q)).trim();
+      if (!q || hasPII(q)) { showMsg(X('piiWarn')); return; }
+      S.busy = true; S.err = ''; S.ev = []; S.report = null; draw();
+      try { S.res = await apiGet({ action: 'webSearch', q: q }); } catch (err) { S.err = err.message; }
+      S.busy = false; draw();
+    });
+    bind(host, '[data-ev]', 'click', e => {
+      const a = e.currentTarget.getAttribute('data-ev').split('|'), lang = a[0], r = S.res && S.res[lang === 'zh' ? 'zh_result' : 'vi_result'];
+      const s = r ? sentsOf(r.extract).slice(0, 6)[Number(a[1])] : '';
+      if (!s) return;
+      const i = S.ev.findIndex(x => x.s === s);
+      if (i >= 0) S.ev.splice(i, 1); else if (S.ev.length < 4) S.ev.push({ lang: lang, s: s });
+      draw();
+    });
+    bind(host, '[data-v]', 'click', e => { S.v = e.currentTarget.getAttribute('data-v'); draw(); });
+    on(host, 'fcSubmit', 'click', () => {
+      if (S.ev.length < 2 || !S.v) { showMsg(X('repNeed')); return; }
+      S.report = { mine: S.v, official: c.verdict, why: c.why };
+      axWork('fact_report', 4, X('factTitle'), { claim: P(c.t), verdict: S.v, official: c.verdict, correct: S.v === c.verdict, evidence: S.ev.map(e => ({ lang: e.lang, text: cutText(e.s, 80) })) });
+      axMarkDone(step); draw();
+    });
+  }
+  draw();
+};
+
+/* =====================================================================
+ * 第 5 關：提問組合器
+ * ===================================================================== */
+AX_ACT.prompt_lab = function (host, step, p, S) {
+  const slots = p.slots || [];
+  S.f = S.f || {}; S.topic = S.topic || '';
+  function filled() { return slots.filter(s => String(S.f[s.id] || '').trim().length >= 4).length; }
+  function score() {
+    let n = filled() * 20;
+    if (String(S.f.goal || '').trim().length >= 8) n += 10;
+    if (String(S.f.limit || '').trim().length >= 6) n += 10;
+    return Math.min(100, n);
+  }
+  function composed() { return slots.map(s => String(S.f[s.id] || '').trim()).filter(Boolean).join('，'); }
+  function anyPii() { return hasPII(composed()) || hasPII(S.topic); }
+  function ready() { return filled() >= 3 && score() >= 70 && (S.copied || S.res) && !anyPii(); }
+  function finish() {
+    if (ready() && !axIsDone(step)) {
+      axWork('prompt', 5, X('pTitle'), { score: score(), filled: filled(), text: axMask(composed()).slice(0, 160), topic: axMask(S.topic).slice(0, 30) });
+      axMarkDone(step);
+    }
+  }
+  function draw() {
+    const sc = score(), r = S.res;
+    host.innerHTML = slots.map(s => '<div class="mt-3"><label class="font-bold" for="pf_' + s.id + '">' + esc(P(s.t)) + '</label><div class="text-xs text-slate-500">' + esc(X('trySay')) + ' ' + esc(P(s.example)) + '</div>' + ta('pf_' + s.id, S.f[s.id] || '', 2, 100) + '</div>').join('') +
+      (anyPii() ? '<p class="text-rose-700 font-bold text-sm mt-1">' + esc(X('piiWarn')) + '</p>' : '') +
+      '<div class="mt-3 font-extrabold">' + esc(X('pScore', { n: sc })) + '</div>' + barsHtml([{ label: '', v: sc / 100, cls: sc >= 70 ? 'bg-emerald-500' : 'bg-amber-400' }]) +
+      '<ul class="text-sm mt-1">' + ['pChk1', 'pChk2', 'pChk3', 'pChk4'].map((k, i) => '<li>' + (String(S.f[slots[i] && slots[i].id] || '').trim().length >= 4 ? '✅' : '⬜') + ' ' + esc(X(k)) + '</li>').join('') + '</ul>' +
+      '<div class="mt-3"><label class="font-bold" for="pTopic">' + esc(X('pTopic')) + '</label>' + inp('pTopic', S.topic, 30, 'w-full sm:max-w-xs') + '</div>' +
+      '<div class="mt-3 grid gap-2 sm:grid-cols-2"><div class="rounded-2xl bg-slate-50 p-3"><div class="font-bold">' + esc(X('pVague')) + '</div><div class="mt-1">' + esc(S.topic || '…') + '</div></div>' +
+      '<div class="rounded-2xl bg-emerald-50 p-3"><div class="font-bold">' + esc(X('pGood')) + '</div><div class="mt-1">' + esc(composed() || '…') + '</div></div></div>' +
+      '<div class="mt-3 flex flex-wrap gap-2">' + btn('pCopy', esc(X('pCopy')), CB2) + btn('pSearch', esc(S.busy ? X('searching') : X('pSearch')), CB1, S.busy ? 'disabled' : '') + '</div>' +
+      (S.err ? '<p class="mt-2 rounded-xl bg-amber-100 p-2">' + esc(X('failNet', { e: S.err })) + '</p>' : '') +
+      (r ? '<div class="mt-3 grid gap-2 sm:grid-cols-2">' + [['zh_result', X('zhSrc')], ['vi_result', X('viSrc')]].map(a => '<div class="rounded-2xl bg-white border-2 border-indigo-200 p-3 text-sm"><div class="font-bold">' + esc(a[1]) + '</div>' + esc(cutText((r[a[0]] || {}).extract || X('noWiki'), 200)) + '</div>').join('') + '</div>' : '') +
+      (!ready() ? '<p class="mt-3 text-sm text-slate-600">' + esc(X('pNeed')) + '</p>' : '');
+    slots.forEach(s => {
+      on(host, 'pf_' + s.id, 'input', e => { S.f[s.id] = e.target.value; });
+      on(host, 'pf_' + s.id, 'change', () => { draw(); finish(); });
+    });
+    on(host, 'pTopic', 'input', e => { S.topic = e.target.value; });
+    on(host, 'pTopic', 'change', () => draw());
+    on(host, 'pCopy', 'click', async () => {
+      const txt = composed();
+      if (!txt || anyPii()) { showMsg(X('piiWarn')); return; }
+      try { await navigator.clipboard.writeText(txt); } catch (e) { /* 某些環境不能複製，仍算完成 */ }
+      S.copied = true; showMsg(X('pCopied')); draw(); finish();
+    });
+    on(host, 'pSearch', 'click', async () => {
+      const q = String(S.topic || '').trim();
+      if (!q || hasPII(q)) { showMsg(X('piiWarn')); return; }
+      S.busy = true; S.err = ''; draw();
+      try { S.res = await apiGet({ action: 'webSearch', q: q }); } catch (err) { S.err = err.message; }
+      S.busy = false; draw(); finish();
+    });
+  }
+  draw();
+};
+
+/* =====================================================================
+ * 第 5 關：我的 AI 學習卡
+ * ===================================================================== */
+AX_ACT.make_card = function (host, step, p, S) {
+  S.word = S.word || ''; S.ex = S.ex || '';
+  function draw() {
+    const r = S.res;
+    const zhT = r ? ((r.zh_result || {}).title || r.zh_query || '') : '', viT = r ? ((r.vi_result || {}).title || r.vi_query || '') : '';
+    host.innerHTML = '<div class="font-bold">' + esc(X('cardWord')) + '</div><div class="mt-1 flex flex-wrap gap-2">' + (p.suggest || []).map((s, i) => '<button type="button" data-sg="' + i + '" class="' + CB2 + ' text-sm">' + esc(P(s)) + '</button>').join('') + '</div>' +
+      '<div class="mt-2 flex gap-2">' + inp('mcWord', S.word, 30, 'flex-1') + btn('mcGo', esc(S.busy ? X('searching') : X('cardGo')), CB1, S.busy ? 'disabled' : '') + '</div>' + piiBox(S.word) +
+      (S.err ? '<p class="mt-2 rounded-xl bg-amber-100 p-2">' + esc(S.err === 'none' ? X('cardNo') : X('failNet', { e: S.err })) + '</p>' : '') +
+      (r ? '<div class="mt-3 rounded-3xl border-4 border-indigo-300 bg-white p-4"><div class="grid grid-cols-2 gap-3 text-center"><div><div class="text-xs text-slate-500">中文</div><div class="text-2xl font-extrabold">' + esc(zhT) + '</div>' + spk(zhT, 'zh-TW') + '</div><div><div class="text-xs text-slate-500">Tiếng Việt</div><div class="text-2xl font-extrabold">' + esc(viT) + '</div>' + spk(viT, 'vi-VN') + '</div></div>' +
+        '<p class="mt-3 text-sm">' + esc(cutText((isVi() ? (r.vi_result || {}).extract : (r.zh_result || {}).extract) || '', 160)) + '</p>' +
+        '<div class="mt-3 font-bold">' + esc(X('cardEx')) + '</div>' + ta('mcEx', S.ex, 2, 100) + piiBox(S.ex) + '<div class="mt-2">' + btn('mcSave', esc(S.saving ? X('busy') : X('cardSave')), CB3, S.saving ? 'disabled' : '') + '</div></div>' : '') +
+      (S.msg ? '<p class="mt-3 rounded-xl bg-emerald-100 p-3 font-bold">' + esc(S.msg) + '</p>' : '');
+    bind(host, '[data-sg]', 'click', e => { S.word = P((p.suggest || [])[Number(e.currentTarget.getAttribute('data-sg'))]); S.res = null; S.msg = ''; draw(); });
+    on(host, 'mcWord', 'input', e => { S.word = e.target.value; });
+    on(host, 'mcEx', 'input', e => { S.ex = e.target.value; });
+    on(host, 'mcGo', 'click', async () => {
+      const q = String(S.word || '').trim();
+      if (!q || hasPII(q)) { showMsg(X('piiWarn')); return; }
+      S.busy = true; S.err = ''; S.msg = ''; S.res = null; draw();
+      try {
+        const res = await apiGet({ action: 'webSearch', q: q });
+        if (!((res.zh_result || {}).found || (res.vi_result || {}).found)) S.err = 'none'; else S.res = res;
+      } catch (err) { S.err = err.message; }
+      S.busy = false; draw();
+    });
+    on(host, 'mcSave', 'click', async () => {
+      if (!okText(S.ex, 4)) { showMsg(X('needLonger')); return; }
+      const ex = axMask(S.ex).slice(0, 100);
+      const payload = {
+        action: 'saveVocab', zh_tw: zhT, vi_vn: viT, category: 'AI學習卡',
+        web_summary_zh: cutText((r.zh_result || {}).extract || '', 300) + '｜例句：' + ex,
+        web_summary_vi: cutText((r.vi_result || {}).extract || '', 300) + ' | Ví dụ: ' + ex
+      };
+      S.saving = true; draw();
+      try {
+        const res = await apiPost(payload);
+        if (res.saved) {
+          addBonus(res.pointsAwarded || 0); showPointsPop(res.pointsAwarded || 0);
+          state.vocab.push({ id: res.id, zh_tw: zhT, vi_vn: viT, category: 'AI學習卡', web_summary_zh: payload.web_summary_zh, web_summary_vi: payload.web_summary_vi });
+          rebuildDeck(true);
+        }
+        S.msg = X(res.saved ? 'cardSaved' : 'cardDup');
+        axWork('learn_card', 5, X('cardTitle'), { word: zhT + ' / ' + viT, zh: zhT, vi: viT, example: ex });
+        axMarkDone(step);
+      } catch (err) { S.err = err.message; }
+      S.saving = false; draw();
+    });
+  }
+  draw();
+};
+
+/* =====================================================================
+ * 第 5 關：我的 AI 使用守則
+ * ===================================================================== */
+AX_ACT.pledge_maker = function (host, step, p, S) {
+  const rules = p.core_rules || [];
+  S.txt = S.txt || rules.map(r => P(r.t)); S.ok = S.ok || rules.map(() => false);
+  function allOk() { return S.ok.every(Boolean) && S.txt.every(t2 => okText(t2, 4)); }
+  function draw() {
+    const nick = ax.nickname || X('defNick');
+    host.innerHTML = rules.map((r, i) => '<div class="mt-3 rounded-2xl border-2 ' + (S.ok[i] ? 'border-emerald-400 bg-emerald-50' : 'border-indigo-200 bg-white') + ' p-3"><div class="text-sm font-bold">' + (i + 1) + '. ' + esc(X('plEdit')) + '</div>' + ta('pl_' + i, S.txt[i], 2, 100) + piiBox(S.txt[i]) +
+      '<div class="mt-2 flex flex-wrap gap-2">' + (r.alts || []).map((a, j) => '<button type="button" data-alt="' + i + '|' + j + '" class="' + CB2 + ' text-sm">' + esc(X('plAlt')) + '</button>').join('') +
+      '<button type="button" data-ok="' + i + '" class="' + (S.ok[i] ? CB3 : CB1) + ' text-sm">' + esc(X('plOk')) + '</button></div></div>').join('') +
+      (allOk() ? '<div id="pledgePoster" class="mt-4 rounded-3xl border-4 border-amber-400 bg-gradient-to-br from-amber-50 to-sky-50 p-6"><div class="text-4xl text-center">📜</div><h3 class="text-2xl font-extrabold text-center">' + esc(X('plPosterTitle', { name: nick })) + '</h3><ol class="mt-3 list-decimal pl-6 space-y-2 text-lg">' + S.txt.map(t2 => '<li>' + esc(t2) + '</li>').join('') + '</ol>' +
+        '<div class="mt-4 text-center"><button type="button" data-ax="print" class="' + CB1 + '">' + esc(X('plPrint')) + '</button></div></div>' : '<p class="mt-3 text-sm text-slate-600">' + esc(X('plNeedAll')) + '</p>');
+    rules.forEach((r, i) => {
+      on(host, 'pl_' + i, 'input', e => { S.txt[i] = e.target.value; S.ok[i] = false; });
+      on(host, 'pl_' + i, 'change', () => draw());
+    });
+    bind(host, '[data-alt]', 'click', e => { const a = e.currentTarget.getAttribute('data-alt').split('|'), i = Number(a[0]); S.txt[i] = P(rules[i].alts[Number(a[1])]); S.ok[i] = false; draw(); });
+    bind(host, '[data-ok]', 'click', e => {
+      const i = Number(e.currentTarget.getAttribute('data-ok'));
+      if (!okText(S.txt[i], 4)) { showMsg(X('needLonger')); return; }
+      S.ok[i] = !S.ok[i];
+      if (allOk()) { axWork('pledge', 5, X('plTitle'), { count: rules.length, rules: S.txt.map(t2 => axMask(t2).slice(0, 100)) }); axMarkDone(step); }
+      draw();
+    });
+  }
+  draw();
+};
+
+/* =====================================================================
+ * 畢業：作品集與展示日
+ * ===================================================================== */
+AX_ACT.demo_day = function (host, step, p, S) {
+  if (p.view === 'gallery') {
+    host.innerHTML = worksHtml(myWorks()) + '<div class="mt-3">' + btn('dgOk', esc(X('demoView')), CB1) + '</div>';
+    on(host, 'dgOk', 'click', () => axMarkDone(step));
+    return;
+  }
+  const st = aiStore();
+  S.q = S.q || ['', '', '']; S.pick = S.pick === undefined ? 0 : S.pick;
+  function draw() {
+    const works = myWorks(), hasAI = aiReady(st, 1), pickedWork = works[S.pick - 1], t = S.test;
+    if (S.pick === 0 && !hasAI && works.length) S.pick = 1;
+    host.innerHTML = '<div class="font-bold">' + esc(X('demoPick')) + '</div><div class="mt-1 flex flex-wrap gap-2">' +
+      (hasAI ? '<button type="button" data-dp="0" class="' + (S.pick === 0 ? CB1 : CB2) + ' text-sm">' + esc(X('demoAI')) + '</button>' : '') +
+      works.map((w, i) => '<button type="button" data-dp="' + (i + 1) + '" class="' + (S.pick === i + 1 ? CB1 : CB2) + ' text-sm">' + workIcon(w.type) + ' ' + esc(cutText(w.title || w.type, 14)) + '</button>').join('') + '</div>' +
+      (S.pick === 0 ? (hasAI ? '<div class="mt-3 flex flex-wrap gap-4"><div><div id="padHold"></div><div class="mt-2 flex gap-2">' + btn('padClear', esc(X('clearPad')), CB2) + btn('padTest', esc(X('testAI')), CB3) + '</div></div><div class="flex-1 min-w-[220px]">' + (t ? predictHtml(st, t) : '') + '</div></div>' : '<p class="mt-3 rounded-xl bg-amber-100 p-3">' + esc(X('demoNoAI')) + '</p>')
+        : (pickedWork ? '<div class="mt-3">' + worksHtml([pickedWork]) + '</div>' : '')) +
+      [1, 2, 3].map((n, i) => '<div class="mt-3 font-bold">' + n + '. ' + esc(X('demoQ' + n)) + '</div>' + ta('dq' + i, S.q[i], 2, 120) + piiBox(S.q[i])).join('') +
+      '<div class="mt-3">' + btn('dpFin', esc(X('demoFinish')), CB3) + '</div><p class="mt-2 text-sm text-slate-600">' + esc(X('demoNeed')) + '</p>';
+    if (S.pick === 0 && hasAI) {
+      const pad = padAttach(S, 'pad', $('#padHold', host));
+      paintThumbs(host);
+      on(host, 'padClear', 'click', () => pad.clear());
+      on(host, 'padTest', 'click', () => {
+        if (pad.empty()) { showMsg(X('drawFirst')); return; }
+        const g = pad.grid();
+        S.test = { g: g, pred: knnPredict(st.samples, vecOf(g), st.k || 3, st.classes.length) };
+        draw();
+      });
+    }
+    bind(host, '[data-dp]', 'click', e => { S.pick = Number(e.currentTarget.getAttribute('data-dp')); draw(); });
+    [0, 1, 2].forEach(i => on(host, 'dq' + i, 'input', e => { S.q[i] = e.target.value; }));
+    on(host, 'dpFin', 'click', () => {
+      if (!S.q.every(v => okText(v, 6))) { showMsg(X('demoNeed')); return; }
+      axWork('demo', 6, X('demoTitle'), { shown: S.pick === 0 ? 'my_ai' : (pickedWork ? pickedWork.type : ''), a: axMask(S.q[0]).slice(0, 120), b: axMask(S.q[1]).slice(0, 120), c: axMask(S.q[2]).slice(0, 120) });
+      axMarkDone(step); draw();
+    });
+  }
+  draw();
+};
+</script>
+<script>
+
+(function init() {
+  state.lang = detectInitialLang();
+  state.bonusPoints = parseInt(lsGet(LS.BONUS, '0'), 10) || 0;
+  try { state.learned = new Set(JSON.parse(lsGet(LS.LEARNED, '[]'))); } catch (e) { state.learned = new Set(); }
+
+  applyI18n();
+  bindEvents();
+  axInit();
+  switchTab('adventure');
+  renderPoints();
+  loadInitData();
+  axLoad();
+})();
+</script>
+</body>
+</html>
+
+
+---
